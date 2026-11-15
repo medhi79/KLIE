@@ -114,7 +114,7 @@ jobs:
             -keypass karbi123456 \
             -dname "CN=Bikash Medhi, OU=Dokmoka, O=KarbiVoiceAssistant, L=Dokmoka, S=Assam, C=IN"
 
-          gradle assembleDebug assembleRelease --no-daemon
+          gradle assembleDebug assembleRelease --no-daemon --stacktrace
 
           mkdir -p ../dist_apk
           cp app/build/outputs/apk/debug/app-debug.apk ../dist_apk/Karbi-Voice-Assistant-Aurelia-debug.apk
