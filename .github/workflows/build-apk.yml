@@ -32,20 +32,29 @@ jobs:
         shell: bash
         run: |
           set -e
-          # Automatically unzip karbi_voice_assistant_web2apk.zip if the user uploaded the ZIP file directly to GitHub!
-          ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
-          if [ -n "$ZIP_FILE" ] && [ ! -f "index.html" ]; then
-            echo "Found uploaded ZIP archive $ZIP_FILE — extracting automatically..."
+          # 1. If user uploaded karbi_voice_assistant_web2apk.zip, extract it automatically
+          ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1 || true)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Found uploaded ZIP archive: $ZIP_FILE — extracting..."
             unzip -q -o "$ZIP_FILE" -d .
           fi
 
-          # Support both root-level files and nested folder uploads
+          # 2. If index.html is inside a subfolder, copy files to root safely
           if [ ! -f "index.html" ]; then
-            SUBDIR=$(find . -maxdepth 2 -name "index.html" | head -n 1 | xargs dirname)
-            if [ -n "$SUBDIR" ] && [ "$SUBDIR" != "." ]; then
-              echo "Copying project files from $SUBDIR to root..."
-              cp -r "$SUBDIR"/. .
+            FOUND_HTML=$(find . -maxdepth 3 -name "index.html" | head -n 1 || true)
+            if [ -n "$FOUND_HTML" ]; then
+              SUBDIR=$(dirname "$FOUND_HTML")
+              if [ "$SUBDIR" != "." ]; then
+                echo "Copying project files from $SUBDIR to root..."
+                cp -r "$SUBDIR"/. .
+              fi
             fi
+          fi
+
+          # 3. Verify required app files exist before building
+          if [ ! -f "index.html" ] || [ ! -d "android" ]; then
+            echo "::error::Missing index.html or android/ folder! Please upload karbi_voice_assistant_web2apk.zip to the root of your repository first, then re-run this workflow."
+            exit 1
           fi
 
           mkdir -p android/app/src/main/assets/www
@@ -75,8 +84,13 @@ jobs:
             done
           fi
 
+          # Accept Android SDK licenses if sdkmanager is available
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+
       - name: Setup Gradle 8.7
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
@@ -85,7 +99,16 @@ jobs:
         shell: bash
         run: |
           set -e
-          keytool -genkeypair -v             -keystore release-key.jks             -alias karbi_key             -keyalg RSA             -keysize 2048             -validity 10000             -storepass karbi123456             -keypass karbi123456             -dname "CN=Bikash Medhi, OU=Dokmoka, O=KarbiVoiceAssistant, L=Dokmoka, S=Assam, C=IN"
+          rm -f release-key.jks
+          keytool -genkeypair -v \
+            -keystore release-key.jks \
+            -alias karbi_key \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass karbi123456 \
+            -keypass karbi123456 \
+            -dname "CN=Bikash Medhi, OU=Dokmoka, O=KarbiVoiceAssistant, L=Dokmoka, S=Assam, C=IN"
 
           gradle assembleDebug assembleRelease --no-daemon
 
@@ -105,6 +128,7 @@ jobs:
 
       - name: Publish APK to GitHub Releases
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v2026.11.15-run${{ github.run_number }}
@@ -113,11 +137,6 @@ jobs:
             ### Automated Android APK Build
             - **Signed Release APK**: `Karbi-Voice-Assistant-Aurelia-release-signed.apk` (Ready to install on Android devices)
             - **Debug APK**: `Karbi-Voice-Assistant-Aurelia-debug.apk`
-            - **Included Features**:
-              - 2,546 In-Built Karbi Dictionary Entries (`karbi_corrections.json`) & 25 Custom Lesson Plans (`karbi_custom_lessons.json`)
-              - Freely Draggable **✨ Talk Aurelia** (`"Hey Aurelia"` Omnipresent Screen Reader, Work Advisor & Best Friend)
-              - Dedicated Aurelia `SpeechRecognizer` -> Google ADK + LiteRT-LM (`gemma-4-E2B-it.litertlm` 2.6 GB status ready)
-              - Auto-hiding Top Menu Bar on HOME Chat Scroll & inside TAUGHT / LEARNT Knowledge Hubs
           files: |
             dist_apk/Karbi-Voice-Assistant-Aurelia-release-signed.apk
             dist_apk/Karbi-Voice-Assistant-Aurelia-debug.apk
