@@ -1,0 +1,123 @@
+name: Build Android APK (Karbi Voice Assistant & Talk Aurelia)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Compile & Sign Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare Web Assets & Android Gradle Project
+        shell: bash
+        run: |
+          set -e
+          # Automatically unzip karbi_voice_assistant_web2apk.zip if the user uploaded the ZIP file directly to GitHub!
+          ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ] && [ ! -f "index.html" ]; then
+            echo "Found uploaded ZIP archive $ZIP_FILE — extracting automatically..."
+            unzip -q -o "$ZIP_FILE" -d .
+          fi
+
+          # Support both root-level files and nested folder uploads
+          if [ ! -f "index.html" ]; then
+            SUBDIR=$(find . -maxdepth 2 -name "index.html" | head -n 1 | xargs dirname)
+            if [ -n "$SUBDIR" ] && [ "$SUBDIR" != "." ]; then
+              echo "Copying project files from $SUBDIR to root..."
+              cp -r "$SUBDIR"/. .
+            fi
+          fi
+
+          mkdir -p android/app/src/main/assets/www
+          mkdir -p android/app/src/main/res/mipmap-hdpi
+          mkdir -p android/app/src/main/res/mipmap-mdpi
+          mkdir -p android/app/src/main/res/mipmap-xhdpi
+          mkdir -p android/app/src/main/res/mipmap-xxhdpi
+          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+
+          # Copy web app assets into Android WebView assets directory
+          if [ -d "www" ] && [ -f "www/index.html" ]; then
+            cp -r www/* android/app/src/main/assets/www/
+          else
+            cp index.html android/app/src/main/assets/www/
+            [ -f "karbi_corrections.json" ] && cp karbi_corrections.json android/app/src/main/assets/www/
+            [ -f "karbi_custom_lessons.json" ] && cp karbi_custom_lessons.json android/app/src/main/assets/www/
+            [ -f "manifest.json" ] && cp manifest.json android/app/src/main/assets/www/
+            [ -f "sw.js" ] && cp sw.js android/app/src/main/assets/www/
+            [ -d "ref_pages" ] && cp -r ref_pages android/app/src/main/assets/www/
+          fi
+
+          # Copy app icons
+          if [ -f "icon-512.png" ]; then
+            for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              cp icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
+              cp icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+            done
+          fi
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Release Signing Keystore & Build Signed APK
+        working-directory: android
+        shell: bash
+        run: |
+          set -e
+          keytool -genkeypair -v             -keystore release-key.jks             -alias karbi_key             -keyalg RSA             -keysize 2048             -validity 10000             -storepass karbi123456             -keypass karbi123456             -dname "CN=Bikash Medhi, OU=Dokmoka, O=KarbiVoiceAssistant, L=Dokmoka, S=Assam, C=IN"
+
+          gradle assembleDebug assembleRelease --no-daemon
+
+          mkdir -p ../dist_apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist_apk/Karbi-Voice-Assistant-Aurelia-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk ../dist_apk/Karbi-Voice-Assistant-Aurelia-release-signed.apk
+          ls -lh ../dist_apk/
+
+      - name: Upload Signed Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Karbi-Voice-Assistant-Aurelia-APK
+          path: |
+            dist_apk/Karbi-Voice-Assistant-Aurelia-release-signed.apk
+            dist_apk/Karbi-Voice-Assistant-Aurelia-debug.apk
+          if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2026.11.15-run${{ github.run_number }}
+          name: "Karbi Voice Assistant & Talk Aurelia APK (Build #${{ github.run_number }})"
+          body: |
+            ### Automated Android APK Build
+            - **Signed Release APK**: `Karbi-Voice-Assistant-Aurelia-release-signed.apk` (Ready to install on Android devices)
+            - **Debug APK**: `Karbi-Voice-Assistant-Aurelia-debug.apk`
+            - **Included Features**:
+              - 2,546 In-Built Karbi Dictionary Entries (`karbi_corrections.json`) & 25 Custom Lesson Plans (`karbi_custom_lessons.json`)
+              - Freely Draggable **✨ Talk Aurelia** (`"Hey Aurelia"` Omnipresent Screen Reader, Work Advisor & Best Friend)
+              - Dedicated Aurelia `SpeechRecognizer` -> Google ADK + LiteRT-LM (`gemma-4-E2B-it.litertlm` 2.6 GB status ready)
+              - Auto-hiding Top Menu Bar on HOME Chat Scroll & inside TAUGHT / LEARNT Knowledge Hubs
+          files: |
+            dist_apk/Karbi-Voice-Assistant-Aurelia-release-signed.apk
+            dist_apk/Karbi-Voice-Assistant-Aurelia-debug.apk
