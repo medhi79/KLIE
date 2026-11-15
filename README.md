@@ -10,7 +10,9 @@ An educational Android and web application designed to help learners practice th
 * **Web App (Browser):** [Open Live Web Version](https://www.google.com/search?q=https://medhi79.github.io/Learn-Karbi-Language/) *(requires GitHub Pages to be enabled in repository Settings)*
 
 ## Screenshots
-
+| Real-Time Interpreter (Home) | Teach Karbi Language | Voice Playback & Thank You |
+| :---: | :---: | :---: |
+| [screenshots/Screenshot_20261115_224842.jpg] | [screenshots/Screenshot_20261115_224855.jpg] | [screenshots/Screenshot_20261115_224948.jpg] |
 | Real-Time Interpreter (Home) | Teach Karbi Language | Voice Playback & Thank You |
 | :---: | :---: | :---: |
 |  |  |  |
