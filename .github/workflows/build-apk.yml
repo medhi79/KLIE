@@ -41,22 +41,24 @@ jobs:
         shell: bash
         run: |
           set -e
-          # 1. If user uploaded karbi_voice_assistant_web2apk.zip, extract it automatically
+          # 1. Extract uploaded ZIP archive into a temporary folder so it never overwrites root index.html
           ZIP_FILE=$(find . -maxdepth 3 -name "*.zip" | head -n 1 || true)
           if [ -n "$ZIP_FILE" ]; then
             echo "Found uploaded ZIP archive: $ZIP_FILE — extracting..."
-            unzip -q -o "$ZIP_FILE" -d .
+            mkdir -p .zip_extract
+            unzip -q -o "$ZIP_FILE" -d .zip_extract
           fi
 
-          # 2. If ZIP was extracted into a subfolder (or index.html is in a subfolder), sync files to root
-          if [ -n "$ZIP_FILE" ] || [ ! -f "index.html" ]; then
-            FOUND_HTML=$(find . -maxdepth 3 -name "index.html" ! -path "./android/*" ! -path "./www/*" | head -n 1 || true)
-            if [ -n "$FOUND_HTML" ]; then
-              SUBDIR=$(dirname "$FOUND_HTML")
-              if [ "$SUBDIR" != "." ]; then
-                echo "Syncing project files from $SUBDIR to root..."
-                cp -rf "$SUBDIR"/. .
-              fi
+          # 2. If android/ is not at root, locate android/build.gradle (in repo or extracted ZIP) and copy android/ + supporting assets
+          if [ ! -d "android" ]; then
+            FOUND_ANDROID=$(find . -maxdepth 4 -path "*/android/build.gradle" | head -n 1 || true)
+            if [ -n "$FOUND_ANDROID" ]; then
+              SUBDIR=$(dirname "$(dirname "$FOUND_ANDROID")")
+              echo "Syncing Android project from $SUBDIR to root..."
+              cp -rn "$SUBDIR"/. . || cp -r "$SUBDIR/android" .
+              [ ! -f "index.html" ] && [ -f "$SUBDIR/index.html" ] && cp "$SUBDIR/index.html" .
+              [ ! -d "www" ] && [ -d "$SUBDIR/www" ] && cp -r "$SUBDIR/www" .
+              [ ! -f "icon-512.png" ] && [ -f "$SUBDIR/icon-512.png" ] && cp "$SUBDIR/icon-512.png" .
             fi
           fi
 
@@ -73,23 +75,22 @@ jobs:
           mkdir -p android/app/src/main/res/mipmap-xxhdpi
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
 
-          # Copy web app assets into Android WebView assets directory
+          # 4. Copy supporting www assets if present, then always overwrite with root index.html (latest commit)
           if [ -d "www" ] && [ -f "www/index.html" ]; then
             cp -r www/* android/app/src/main/assets/www/
-          else
-            cp index.html android/app/src/main/assets/www/
-            [ -f "karbi_corrections.json" ] && cp karbi_corrections.json android/app/src/main/assets/www/
-            [ -f "karbi_custom_lessons.json" ] && cp karbi_custom_lessons.json android/app/src/main/assets/www/
-            [ -f "manifest.json" ] && cp manifest.json android/app/src/main/assets/www/
-            [ -f "sw.js" ] && cp sw.js android/app/src/main/assets/www/
-            [ -d "ref_pages" ] && cp -r ref_pages android/app/src/main/assets/www/
           fi
+          cp -f index.html android/app/src/main/assets/www/index.html
+          [ -f "karbi_corrections.json" ] && cp -f karbi_corrections.json android/app/src/main/assets/www/
+          [ -f "karbi_custom_lessons.json" ] && cp -f karbi_custom_lessons.json android/app/src/main/assets/www/
+          [ -f "manifest.json" ] && cp -f manifest.json android/app/src/main/assets/www/
+          [ -f "sw.js" ] && cp -f sw.js android/app/src/main/assets/www/
+          [ -d "ref_pages" ] && cp -rf ref_pages android/app/src/main/assets/www/
 
-          # Copy app icons
+          # 5. Copy app icons
           if [ -f "icon-512.png" ]; then
             for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-              cp icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
-              cp icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+              cp -f icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
+              cp -f icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
             done
           fi
 
