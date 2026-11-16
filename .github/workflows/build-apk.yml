@@ -86,7 +86,14 @@ jobs:
           [ -f "sw.js" ] && cp -f sw.js android/app/src/main/assets/www/
           [ -d "ref_pages" ] && cp -rf ref_pages android/app/src/main/assets/www/
 
-          # 5. Copy app icons
+          # 5. Patch MainActivity.kt (use root MainActivity.kt if present and fix decomposed Assamese character literal)
+          MAIN_KT="android/app/src/main/java/com/dokmoka/karbivoiceassistant/MainActivity.kt"
+          [ -f "MainActivity.kt" ] && [ -f "$MAIN_KT" ] && cp -f MainActivity.kt "$MAIN_KT"
+          if [ -f "$MAIN_KT" ]; then
+            python3 -c 'p="android/app/src/main/java/com/dokmoka/karbivoiceassistant/MainActivity.kt"; s=open(p,encoding="utf-8").read(); s=s.replace("for (ch in input) {", "val normalized = input.replace(\"\\u09AF\\u09BC\", \"य\").replace(\"\\u09DF\", \"य\")\n        for (ch in normalized) {", 1) if "-> sb.append(\x27य\x27)" in s else s; s="\n".join(l for l in s.splitlines() if "-> sb.append(\x27य\x27)" not in l)+"\n"; open(p,"w",encoding="utf-8").write(s)'
+          fi
+
+          # 6. Copy app icons
           if [ -f "icon-512.png" ]; then
             for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
               cp -f icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
