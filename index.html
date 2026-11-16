@@ -3029,7 +3029,7 @@ button{cursor:pointer}
   <!-- ========================================================================= -->
   <!-- OMNIPRESENT FLOATING "✨ Talk Aurelia" (FREELY DRAGGABLE ANYWHERE)         -->
   <!-- ========================================================================= -->
-  <div id="aurelia-global-hud" class="fixed bottom-3 right-3 z-50 max-w-xs sm:max-w-sm">
+  <div id="aurelia-global-hud" class="fixed bottom-3 right-3 z-40 max-w-xs sm:max-w-sm">
     <!-- Compact Floating & Freely Draggable Pill (Move Anywhere on Screen) -->
     <div id="aurelia-floating-pill" class="flex items-center gap-1.5 bg-slate-900/95 backdrop-blur-md border border-fuchsia-500/60 rounded-full px-2.5 py-1.5 shadow-xl shadow-fuchsia-950/60 transition-transform duration-75" title="Drag to move ✨ Talk Aurelia anywhere on screen, or tap to chat">
       <span id="aurelia-drag-grip" class="text-fuchsia-400/80 text-[10px] font-bold px-0.5 select-none" aria-hidden="true">⋮⋮</span>
@@ -9806,7 +9806,9 @@ button{cursor:pointer}
         if (probeResult) {
           probeResult.classList.remove('hidden');
           probeResult.className = "text-[10px] text-emerald-400 font-medium";
-          probeResult.textContent = `✅ LiteRT-LM + Google ADK + Android Kotlin API + Seq2Seq ONNX active (${dictCount} words + ${lessonCount} lessons).`;
+          const handCount = (typeof STATE !== "undefined" && STATE.useHandcraftedSentences) ? 555 : 0;
+          const drillCount = (typeof STATE !== "undefined" && STATE.useSubstitutionDrills) ? 7559 : 0;
+          probeResult.textContent = `✅ LiteRT-LM + Google ADK + Android Kotlin API + Seq2Seq ONNX active (${dictCount} words + ${lessonCount} lessons + ${handCount} Handcrafted + ${drillCount.toLocaleString()} Drills).`;
         }
       },
 
@@ -12283,7 +12285,9 @@ ${results.slice(0, 8).join('\n')}
       btnSaveAiSettings.addEventListener('click', () => {
         updateAiStatusBadge();
         modalAiSettings.classList.add('hidden');
-        showToast("Offline Settings Saved", "LiteRT-LM + Google ADK + Android Kotlin API + Seq2Seq ONNX (2,546 words + 25 lessons) is active.");
+        const handActive = STATE.useHandcraftedSentences ? "555 Handcrafted" : "Handcrafted Off";
+        const drillActive = STATE.useSubstitutionDrills ? "7,559 Drills" : "Drills Off";
+        showToast("Offline Settings Saved", `LiteRT-LM + Google ADK + Android Kotlin API + Seq2Seq ONNX (2,546 words + 25 lessons + ${handActive} + ${drillActive}) is active.`);
       });
     }
 
