@@ -93,7 +93,16 @@ jobs:
             python3 -c 'p="android/app/src/main/java/com/dokmoka/karbivoiceassistant/MainActivity.kt"; s=open(p,encoding="utf-8").read(); s=s.replace("for (ch in input) {", "val normalized = input.replace(\"\\u09AF\\u09BC\", \"य\").replace(\"\\u09DF\", \"य\")\n        for (ch in normalized) {", 1) if "-> sb.append(\x27य\x27)" in s else s; s="\n".join(l for l in s.splitlines() if "-> sb.append(\x27य\x27)" not in l)+"\n"; open(p,"w",encoding="utf-8").write(s)'
           fi
 
-          # 6. Copy app icons
+          # 6. Ensure LiteRT-LM dependency is in android/app/build.gradle if MainActivity.kt imports it
+          APP_GRADLE="android/app/build.gradle"
+          if [ -f "$MAIN_KT" ] && grep -q "com.google.ai.edge.litertlm" "$MAIN_KT" && [ -f "$APP_GRADLE" ]; then
+            if ! grep -q "litertlm-android" "$APP_GRADLE"; then
+              echo "Adding com.google.ai.edge.litertlm:litertlm-android:0.18.0 to $APP_GRADLE..."
+              python3 -c 'p="android/app/build.gradle"; s=open(p,encoding="utf-8").read(); s=s.replace("dependencies {", "dependencies {\n    implementation \x27com.google.ai.edge.litertlm:litertlm-android:0.18.0\x27", 1); open(p,"w",encoding="utf-8").write(s)'
+            fi
+          fi
+
+          # 7. Copy app icons
           if [ -f "icon-512.png" ]; then
             for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
               cp -f icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
