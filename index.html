@@ -1856,9 +1856,23 @@ button{cursor:pointer}
       max-width: 100%;
       overflow: hidden;
     }
+    #app-top-header h1 {
+      font-size: 0.8125rem;
+      line-height: 1.15rem;
+    }
     #select-p1-speech-lang, #select-p2-speech-lang {
-      max-width: 118px;
+      max-width: 112px;
       text-overflow: ellipsis;
+    }
+    @media (max-width: 420px) {
+      #select-p1-speech-lang, #select-p2-speech-lang {
+        max-width: 92px;
+        font-size: 10px;
+      }
+      #p1-mic-btn, #p2-mic-btn {
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+      }
     }
 
     /* Landscape Phone / Compact Height Split Layout (keeps chat area tall + P1/P2 side-by-side) */
@@ -2068,7 +2082,7 @@ button{cursor:pointer}
   <!-- Mobile App Header Bar -->
   <header id="app-top-header" class="bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shrink-0 z-40 px-3 sm:px-4 py-1.5">
     <div class="max-w-md sm:max-w-xl mx-auto space-y-2">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-1.5">
         <div class="flex items-center space-x-2 min-w-0 flex-1 pr-1">
           <button type="button" id="btn-banner-audio" class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-rose-500 to-pink-500 hover:opacity-95 active:scale-95 flex items-center justify-center text-white font-extrabold shadow-md shadow-rose-500/20 transition cursor-pointer shrink-0" title="Tap to Play / Replay Voice">
             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2077,7 +2091,7 @@ button{cursor:pointer}
           </button>
           <div class="min-w-0">
             <div class="flex items-center gap-1 min-w-0">
-              <h1 class="text-[12px] sm:text-sm font-bold tracking-tight text-white leading-tight truncate">Karbi Voice Assistant</h1>
+              <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white leading-tight truncate">Karbi Voice Assistant</h1>
               <span class="text-[9px] bg-rose-500/20 text-rose-400 font-bold px-1.5 py-0.5 rounded-full border border-rose-500/30 uppercase tracking-wide shrink-0">Live</span>
             </div>
             <p class="text-[10px] text-slate-400 truncate">Arleng Alam &bull; English &bull; অসমীয়া</p>
@@ -2239,12 +2253,12 @@ button{cursor:pointer}
     <section class="px-3 sm:px-4 pb-2 space-y-2 shrink-0 z-30">
       <!-- Person 1 Station: English / Assamese -->
       <div class="station-p1 bg-blue-950/40 border border-blue-500/30 rounded-2xl p-2.5 sm:p-3 space-y-2 shadow-sm">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center space-x-1.5">
-            <div class="w-6 h-6 rounded-full bg-blue-500 text-slate-950 flex items-center justify-center text-[10px] font-extrabold">P1</div>
-            <span class="text-xs font-bold text-blue-300">You (English / অসমীয়া)</span>
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center space-x-1.5 min-w-0 flex-1">
+            <div class="w-6 h-6 rounded-full bg-blue-500 text-slate-950 flex items-center justify-center text-[10px] font-extrabold shrink-0">P1</div>
+            <span class="text-xs font-bold text-blue-300 truncate">You (English / অসমীয়া)</span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <select id="select-p1-speech-lang" class="bg-slate-900 border border-blue-500/40 text-[10px] text-blue-300 font-semibold rounded-lg px-1.5 py-1 outline-none cursor-pointer" title="Speech Input Language">
               <option value="en-IN" selected>EN (English)</option>
               <option value="as-IN">AS (অসমীয়া)</option>
@@ -2275,8 +2289,8 @@ button{cursor:pointer}
 
       <!-- Person 2 Station: Karbi Friend (Karbi / English / Assamese -> Shows in English & Assamese) -->
       <div class="station-p2 bg-emerald-950/40 border border-emerald-500/30 rounded-2xl p-2.5 sm:p-3 space-y-2 shadow-sm">
-        <div class="flex items-center justify-between gap-1">
-          <div class="flex items-center space-x-1.5 min-w-0">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center space-x-1.5 min-w-0 flex-1">
             <div class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-[10px] font-extrabold shrink-0">P2</div>
             <span class="text-xs font-bold text-emerald-300 truncate">Karbi Friend (কাৰ্বি / EN / AS)</span>
           </div>
