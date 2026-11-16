@@ -48,14 +48,14 @@ jobs:
             unzip -q -o "$ZIP_FILE" -d .
           fi
 
-          # 2. If index.html is inside a subfolder, copy files to root safely
-          if [ ! -f "index.html" ]; then
-            FOUND_HTML=$(find . -maxdepth 3 -name "index.html" | head -n 1 || true)
+          # 2. If ZIP was extracted into a subfolder (or index.html is in a subfolder), sync files to root
+          if [ -n "$ZIP_FILE" ] || [ ! -f "index.html" ]; then
+            FOUND_HTML=$(find . -maxdepth 3 -name "index.html" ! -path "./android/*" ! -path "./www/*" | head -n 1 || true)
             if [ -n "$FOUND_HTML" ]; then
               SUBDIR=$(dirname "$FOUND_HTML")
               if [ "$SUBDIR" != "." ]; then
-                echo "Copying project files from $SUBDIR to root..."
-                cp -r "$SUBDIR"/. .
+                echo "Syncing project files from $SUBDIR to root..."
+                cp -rf "$SUBDIR"/. .
               fi
             fi
           fi
