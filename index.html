@@ -4905,6 +4905,28 @@ button{cursor:pointer}
         }
       }
 
+      try {
+        if (localStorage.getItem('karbi_use_handcrafted') !== 'false' && typeof HANDCRAFTED_A_LETTER_VOCAB !== 'undefined' && Array.isArray(HANDCRAFTED_A_LETTER_VOCAB)) {
+          for (const hw of HANDCRAFTED_A_LETTER_VOCAB) {
+            const wEn = (hw.word_en || hw.en || '').trim();
+            const wKb = (hw.word_karbi || hw.karbi || '').trim();
+            const wAs = (hw.word_as || hw.as || wEn).trim();
+            const wKbAs = (hw.word_karbi_as || hw.karbi_as || '').trim();
+            if (wEn && wKb) {
+              const normW = normalizeText(wEn);
+              if (normW && !exactEnIndex.has(normW)) {
+                const entryObj = { en: wEn, as: wAs, karbi: wKb, karbi_as: wKbAs, phonetic: (hw.phonetic || wKb.toLowerCase()), isSentence: false };
+                exactEnIndex.set(normW, entryObj);
+                const normKb = normalizeText(wKb);
+                if (normKb && !exactKarbiIndex.has(normKb)) exactKarbiIndex.set(normKb, entryObj);
+                const normAs = normalizeText(wAs);
+                if (normAs && !exactAsIndex.has(normAs)) exactAsIndex.set(normAs, entryObj);
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
       // PHASE 2: Extract & Fast-Index All 5,411 Lesson Sentences + 300 Book Sentences
       function extractSentencesFromLessonPlans() {
         try {
@@ -11150,7 +11172,7 @@ ${results.slice(0, 8).join('\n')}
         }
 
         // Model / LiteRT-LM / ONNX / Dataset status questions
-        if (/\b(litertlm|gemma|onnx|adk|model|offline|2546|2,546|25\s+lessons|analyse\s+our|analyse\s+app\s+data)\b/i.test(qLow)) {
+        if (/\b(litertlm|gemma|onnx|adk|model|offline|2546|2,546|25\s+lessons|handcrafted|substitution|drills?|analyse\s+our|analyse\s+app\s+data)\b/i.test(qLow)) {
           const st = Gemma4LiteRTLMRegistry.verifyModelStatus();
           return `🌸 **100% Offline AI & Dataset Status:**\n• **Active Cooperation:** **LiteRT-LM + Google ADK + Android Kotlin API + Seq2Seq ONNX** are working together offline with your **${screenCtx.dictionaryCount} dictionary words**, **${screenCtx.lessonsCount} custom lessons**, **${STATE.useHandcraftedSentences ? '555 Handcrafted Sentences ✅' : 'Handcrafted Sentences (Paused)'}**, and **${STATE.useSubstitutionDrills ? '7,559 Substitution Drills ✅' : 'Substitution Drills (Paused)'}**.\n• **On-Device LLM (\`${st.modelName}\`, ${st.modelSize}):** Currently **${st.downloaded ? 'Downloaded & Active ✅' : 'Not Downloaded Yet ⚠️ (Tap ⬇️ Download above anytime, or 🗑️ Remove to re-download)'}**.\n• **Cloud Models Removed:** Zero cloud API keys or external servers are used—everything runs 100% offline on your device!`;
         }
