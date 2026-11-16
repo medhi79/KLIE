@@ -4944,8 +4944,12 @@ button{cursor:pointer}
             function extractHandcraftedAndDrillSentences() {
         const extra = [];
         try {
-          const useHand = (typeof STATE !== 'undefined') ? (STATE.useHandcraftedSentences !== false) : (localStorage.getItem('karbi_use_handcrafted') !== 'false');
-          const useDrills = (typeof STATE !== 'undefined') ? (STATE.useSubstitutionDrills !== false) : (localStorage.getItem('karbi_use_sub_drills') !== 'false');
+          let useHand = true;
+          let useDrills = true;
+          try {
+            useHand = localStorage.getItem('karbi_use_handcrafted') !== 'false';
+            useDrills = localStorage.getItem('karbi_use_sub_drills') !== 'false';
+          } catch (e) {}
 
           if (useHand && typeof HANDCRAFTED_A_LETTER_VOCAB !== 'undefined' && Array.isArray(HANDCRAFTED_A_LETTER_VOCAB)) {
             for (const entry of HANDCRAFTED_A_LETTER_VOCAB) {
