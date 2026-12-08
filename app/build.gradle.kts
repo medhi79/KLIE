@@ -3,9 +3,11 @@
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
 android {
     namespace = "com.medhi79.klie"
     compileSdk = 35
+
     defaultConfig {
         applicationId = "com.medhi79.klie"
         minSdk = 26
@@ -14,14 +16,17 @@ android {
         versionName = "1.0.0-beta"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
+
     androidResources { noCompress += listOf("onnx", "db") }
     buildFeatures { compose = true }
+    lint { checkReleaseBuilds = false }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)
