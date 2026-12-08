@@ -1,0 +1,4 @@
+-keep class ai.onnxruntime.** { *; }
+-keep class com.medhi79.klie.** { *; }
+-dontwarn ai.onnxruntime.**
+-dontwarn org.slf4j.**
