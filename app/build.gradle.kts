@@ -5,14 +5,14 @@ plugins {
 }
 
 android {
-    namespace = "com.medhi79.klie"
+    namespace = "com.karbi.llbot"
     compileSdk = 35
 
     defaultConfig {
         applicationId = "com.medhi79.klie"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0.0-beta"
         ndk { abiFilters += listOf("arm64-v8a") }
     }
@@ -28,14 +28,13 @@ android {
         }
     }
 
-    androidResources { noCompress += listOf("onnx", "db") }
-    buildFeatures { compose = true }
-    lint { checkReleaseBuilds = false }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    buildFeatures { compose = true }
+    lint { checkReleaseBuilds = false }
 }
 
 dependencies {
@@ -46,6 +45,7 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")

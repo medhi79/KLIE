@@ -1,0 +1,2566 @@
+[
+  {
+    "id": "tpl_0001",
+    "enPattern": "{SUBJ} drink {FOOD}.",
+    "karbiPattern": "{SUBJ} {FOOD} jun.",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I drink water.",
+    "exampleKarbi": "Ne lang jun.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0002",
+    "enPattern": "{SUBJ} eat {FOOD}.",
+    "karbiPattern": "{SUBJ} {FOOD} cho.",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I eat water.",
+    "exampleKarbi": "Ne lang cho.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0003",
+    "enPattern": "sarthe is eating {FOOD}.",
+    "karbiPattern": "sarthe {FOOD} kecho.",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Sarthe is eating rice.",
+    "exampleKarbi": "Sarthe an kecho.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0004",
+    "enPattern": "{FOOD} is eating sarthe.",
+    "karbiPattern": "{FOOD} sarthe kecho.",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Rice is eating Sarthe.",
+    "exampleKarbi": "An Sarthe kecho.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0005",
+    "enPattern": "{SUBJ} am eating {FOOD}.",
+    "karbiPattern": "{SUBJ} {FOOD} chobom.",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I am eating rice.",
+    "exampleKarbi": "Ne an chobom.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0006",
+    "enPattern": "{SUBJ} have eaten {FOOD}.",
+    "karbiPattern": "{SUBJ} {FOOD} cho’etlo.",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I have eaten rice.",
+    "exampleKarbi": "Ne an cho’etlo.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0007",
+    "enPattern": "{SUBJ} was eating {FOOD}.",
+    "karbiPattern": "{SUBJ} {FOOD} chobomlo.",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I was eating rice.",
+    "exampleKarbi": "Ne an chobomlo.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0008",
+    "enPattern": "{SUBJ} go {PLACE}.",
+    "karbiPattern": "{SUBJ} {PLACE} kedam.",
+    "slots": [
+      "PLACE",
+      "SUBJ"
+    ],
+    "exampleEn": "I go home.",
+    "exampleKarbi": "Ne hem kedam.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0009",
+    "enPattern": "{SUBJ} shall go tomorrow (i may or may not go).",
+    "karbiPattern": "{SUBJ} penapsi damji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I shall go tomorrow (I may or may not go).",
+    "exampleKarbi": "Ne penapsi damji.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0010",
+    "enPattern": "{SUBJ} can play.",
+    "karbiPattern": "{SUBJ} pathu thek.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You can play.",
+    "exampleKarbi": "Nang pathu thek.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0011",
+    "enPattern": "{SUBJ} are able to play.",
+    "karbiPattern": "{SUBJ} pathu un.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You are able to play.",
+    "exampleKarbi": "Nang pathu un.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0012",
+    "enPattern": "{SUBJ} should play.",
+    "karbiPattern": "{SUBJ} pathu nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should play.",
+    "exampleKarbi": "Nang pathu nangji.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0013",
+    "enPattern": "{SUBJ} shall play.",
+    "karbiPattern": "{SUBJ} pathupo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You shall play.",
+    "exampleKarbi": "Nang pathupo.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0014",
+    "enPattern": "{SUBJ} may play.",
+    "karbiPattern": "{SUBJ} pathume.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You may play.",
+    "exampleKarbi": "Nang pathume.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0015",
+    "enPattern": "{SUBJ} don’t play.",
+    "karbiPattern": "{SUBJ} pathuri.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You don’t play.",
+    "exampleKarbi": "Nang pathuri.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0016",
+    "enPattern": "{SUBJ} do not eat.",
+    "karbiPattern": "{SUBJ} choche.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I do not eat.",
+    "exampleKarbi": "Ne choche.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0017",
+    "enPattern": "{SUBJ} do not go.",
+    "karbiPattern": "{SUBJ} damde.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You do not go.",
+    "exampleKarbi": "Nang damde.",
+    "source": "attested_sentences"
+  },
+  {
+    "id": "tpl_0018",
+    "enPattern": "i live in {PLACE}",
+    "karbiPattern": "neli {PLACE} si do",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "I live in Diphu",
+    "exampleKarbi": "Neli Diphu si do",
+    "source": "everyday"
+  },
+  {
+    "id": "tpl_0019",
+    "enPattern": "i am going to {PLACE}",
+    "karbiPattern": "neli {PLACE} si kedamji",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "I am going to market",
+    "exampleKarbi": "Neli hithi si kedamji",
+    "source": "everyday"
+  },
+  {
+    "id": "tpl_0020",
+    "enPattern": "{SUBJ} love you",
+    "karbiPattern": "{SUBJ} ning nang hang pik",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I love you",
+    "exampleKarbi": "Ne ning nang hang pik",
+    "source": "everyday"
+  },
+  {
+    "id": "tpl_0021",
+    "enPattern": "{SUBJ} miss you",
+    "karbiPattern": "{SUBJ} nang phang nang chingtun ohlo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I miss you",
+    "exampleKarbi": "Ne nang phang nang chingtun ohlo",
+    "source": "everyday"
+  },
+  {
+    "id": "tpl_0022",
+    "enPattern": "where is your {PLACE}?",
+    "karbiPattern": "nangli {PLACE} ke konat lo?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Where is your house?",
+    "exampleKarbi": "Nangli hem ke konat lo?",
+    "source": "everyday"
+  },
+  {
+    "id": "tpl_0023",
+    "enPattern": "will you go to {PLACE} tomorrow?",
+    "karbiPattern": "nang penap {PLACE} dangji ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Will you go to school tomorrow?",
+    "exampleKarbi": "Nang penap skul dangji ma?",
+    "source": "everyday"
+  },
+  {
+    "id": "tpl_0024",
+    "enPattern": "{SUBJ} go to {PLACE} by bus today.",
+    "karbiPattern": "{SUBJ} pini bus pensi {PLACE} kedam.",
+    "slots": [
+      "PLACE",
+      "SUBJ"
+    ],
+    "exampleEn": "I go to Diphu by bus today.",
+    "exampleKarbi": "Ne pini bus pensi Diphu kedam.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0025",
+    "enPattern": "cook {FOOD} for him/her.",
+    "karbiPattern": "nang laphan {FOOD} tun pitha.",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Cook rice for him/her.",
+    "exampleKarbi": "Nang laphan an tun pitha.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0026",
+    "enPattern": "{SUBJ} am going to {PLACE} today.",
+    "karbiPattern": "{SUBJ} pini ha {PLACE} an kedam.",
+    "slots": [
+      "PLACE",
+      "SUBJ"
+    ],
+    "exampleEn": "I am going to Diphu today.",
+    "exampleKarbi": "Ne pini ha Diphu an kedam.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0027",
+    "enPattern": "{SUBJ} will go to guwahati tomorrow.",
+    "karbiPattern": "{SUBJ} penap (an) guwahaty damji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I will go to Guwahati tomorrow.",
+    "exampleKarbi": "Ne penap (an) Guwahaty damji.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0028",
+    "enPattern": "come out quickly from the {PLACE}.",
+    "karbiPattern": "nang {PLACE} pen nangbar serak non.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Come out quickly from the house.",
+    "exampleKarbi": "Nang hem pen nangbar serak non.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0029",
+    "enPattern": "come quickly from inside the {PLACE}.",
+    "karbiPattern": "{PLACE} arlo pen vang serak non.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Come quickly from inside the house.",
+    "exampleKarbi": "Hem arlo pen vang serak non.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0030",
+    "enPattern": "{SUBJ} have gold.",
+    "karbiPattern": "{SUBJ} along ser do.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "We have gold.",
+    "exampleKarbi": "Netum along ser do.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0031",
+    "enPattern": "{SUBJ} must stay with me.",
+    "karbiPattern": "{SUBJ} nelong dovek nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You must stay with me.",
+    "exampleKarbi": "Nang nelong dovek nangji.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0032",
+    "enPattern": "{SUBJ} will go to your village.",
+    "karbiPattern": "{SUBJ} nangtum arong damji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I will go to your village.",
+    "exampleKarbi": "Ne nangtum arong damji.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0033",
+    "enPattern": "{SUBJ} will come with him/her.",
+    "karbiPattern": "{SUBJ} alangli pen vangpo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I will come with him/her.",
+    "exampleKarbi": "Ne alangli pen vangpo.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0034",
+    "enPattern": "tomorrow the chief minister will come to {PLACE}.",
+    "karbiPattern": "penap {PLACE} along chief minister vangji.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Tomorrow the Chief Minister will come to Diphu.",
+    "exampleKarbi": "Penap Diphu along Chief Minister vangji.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0035",
+    "enPattern": "{SUBJ} have eaten {FOOD}.",
+    "karbiPattern": "{SUBJ} {FOOD} cho etlo.",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I have eaten rice.",
+    "exampleKarbi": "Ne an cho etlo.",
+    "source": "mil_ix_xii_sentences"
+  },
+  {
+    "id": "tpl_0036",
+    "enPattern": "so you stay in terangs {PLACE},terangs house wife",
+    "karbiPattern": "terang hemsi nangli kedolokedi?, terang {PLACE} asorlokedi?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "So you stay in Terangs house,Terangs house wife",
+    "exampleKarbi": "Terang hemsi nangli kedolokedi?, Terang hem asorlokedi?",
+    "source": "kblr_spoken_pairs"
+  },
+  {
+    "id": "tpl_0037",
+    "enPattern": "{SUBJ} am going (now).",
+    "karbiPattern": "{SUBJ} kedamlo ho",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am going (now).",
+    "exampleKarbi": "Ne kedamlo ho",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0038",
+    "enPattern": "{SUBJ} just take this.",
+    "karbiPattern": "{SUBJ} la ke'en jo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I just take this.",
+    "exampleKarbi": "Ne la ke'en jo",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0039",
+    "enPattern": "{SUBJ} please stay here for some time.",
+    "karbiPattern": "{SUBJ} malomso dak dotha dei",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You please stay here for some time.",
+    "exampleKarbi": "Nang malomso dak dotha dei",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0040",
+    "enPattern": "{SUBJ} am at home only today.",
+    "karbiPattern": "{SUBJ} pini hemsi do",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am at home only today.",
+    "exampleKarbi": "Ne pini hemsi do",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0041",
+    "enPattern": "i cook {FOOD} myself.",
+    "karbiPattern": "nemena si {FOOD} kachotun.",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "I cook rice myself.",
+    "exampleKarbi": "Nemena si an kachotun.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0042",
+    "enPattern": "{SUBJ} always have a bath.",
+    "karbiPattern": "{SUBJ} kaita lang chinglu",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I always have a bath.",
+    "exampleKarbi": "Ne kaita lang chinglu",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0043",
+    "enPattern": "don't sleep unless you eat {FOOD}.",
+    "karbiPattern": "nang {FOOD} chochetik nangmek jangri",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Don't sleep unless you eat rice.",
+    "exampleKarbi": "Nang an chochetik nangmek jangri",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0044",
+    "enPattern": "{SUBJ} bought this book yesterday.",
+    "karbiPattern": "{SUBJ} patumisi labangso akitap kenam.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I bought this book yesterday.",
+    "exampleKarbi": "Ne patumisi labangso akitap kenam.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0045",
+    "enPattern": "{SUBJ} will come along with him.",
+    "karbiPattern": "{SUBJ} alanglipen vangpo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I will come along with him.",
+    "exampleKarbi": "Ne alanglipen vangpo.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0046",
+    "enPattern": "{SUBJ} should better get going.",
+    "karbiPattern": "{SUBJ} dambomsi kemeji",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should better get going.",
+    "exampleKarbi": "Nang dambomsi kemeji",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0047",
+    "enPattern": "{SUBJ} have been working here for five years.",
+    "karbiPattern": "{SUBJ} ladak kam keklem ningkanpho lo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I have been working here for five years.",
+    "exampleKarbi": "Ne ladak kam keklem ningkanpho lo",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0048",
+    "enPattern": "we go to the river for catching {FOOD}.",
+    "karbiPattern": "{FOOD} kenepji aphan netum langroi dam.",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "We go to the river for catching fish.",
+    "exampleKarbi": "Ok kenepji aphan netum langroi dam.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0049",
+    "enPattern": "{SUBJ} have money.",
+    "karbiPattern": "{SUBJ} tangka do.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I have money.",
+    "exampleKarbi": "Ne tangka do.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0050",
+    "enPattern": "{SUBJ} have no money.",
+    "karbiPattern": "{SUBJ} tangka ave.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I have no money.",
+    "exampleKarbi": "Ne tangka ave.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0051",
+    "enPattern": "{SUBJ} wish to buy some fine cloth.",
+    "karbiPattern": "{SUBJ} pe phirso nam-jisi kangtung.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I wish to buy some fine cloth.",
+    "exampleKarbi": "Ne pe phirso nam-jisi kangtung.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0052",
+    "enPattern": "{SUBJ} have a car.",
+    "karbiPattern": "{SUBJ} car ihum do.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You have a car.",
+    "exampleKarbi": "Nang car ihum do.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0053",
+    "enPattern": "{SUBJ} stay here.",
+    "karbiPattern": "{SUBJ} ladak donon.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You stay here.",
+    "exampleKarbi": "Nang ladak donon.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0054",
+    "enPattern": "the {FOOD} is cooked.",
+    "karbiPattern": "la {FOOD} tun tang-lo.",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "The rice is cooked.",
+    "exampleKarbi": "La an tun tang-lo.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0055",
+    "enPattern": "have you finished eating your {FOOD}?",
+    "karbiPattern": "nang {FOOD} cho tang-lo ma?",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Have you finished eating your rice?",
+    "exampleKarbi": "Nang an cho tang-lo ma?",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0056",
+    "enPattern": "{SUBJ} have the ague (fever/chills).",
+    "karbiPattern": "{SUBJ} se hari lo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I have the ague (fever/chills).",
+    "exampleKarbi": "Ne se hari lo.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0057",
+    "enPattern": "{SUBJ} am very hungry and thirsty.",
+    "karbiPattern": "{SUBJ} an kangchir par lo, lang ta ki-it par lo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am very hungry and thirsty.",
+    "exampleKarbi": "Ne an kangchir par lo, lang ta ki-it par lo.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0058",
+    "enPattern": "{SUBJ} are late.",
+    "karbiPattern": "{SUBJ} pider tang lo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You are late.",
+    "exampleKarbi": "Nang pider tang lo.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0059",
+    "enPattern": "have you been to the {PLACE}?",
+    "karbiPattern": "nang {PLACE} dam lo ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Have you been to the village?",
+    "exampleKarbi": "Nang rong dam lo ma?",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0060",
+    "enPattern": "{SUBJ} have come to ask your pardon.",
+    "karbiPattern": "{SUBJ} nang diyah nang kachihang-jisi kevang lo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I have come to ask your pardon.",
+    "exampleKarbi": "Ne nang diyah nang kachihang-jisi kevang lo.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0061",
+    "enPattern": "{SUBJ} work. / i do not work.",
+    "karbiPattern": "{SUBJ} kam klem. / ne kam klemkle.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I work. / I do not work.",
+    "exampleKarbi": "Ne kam klem. / Ne kam klemkle.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0062",
+    "enPattern": "{SUBJ} know him since my childhood.",
+    "karbiPattern": "{SUBJ} bihek ako penta laphan chini.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I know him since my childhood.",
+    "exampleKarbi": "Ne bihek ako penta laphan chini.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0063",
+    "enPattern": "{SUBJ} did not bring anything.",
+    "karbiPattern": "{SUBJ} thangta vanvedet",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I did not bring anything.",
+    "exampleKarbi": "Ne thangta vanvedet",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0064",
+    "enPattern": "pork (pig {FOOD})",
+    "karbiPattern": "phak'{FOOD}",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Pork (pig meat)",
+    "exampleKarbi": "phak'ok",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0065",
+    "enPattern": "goat {FOOD} (mutton)",
+    "karbiPattern": "bi'{FOOD}",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Goat meat (mutton)",
+    "exampleKarbi": "bi'ok",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0066",
+    "enPattern": "chicken (fowl {FOOD})",
+    "karbiPattern": "vo'{FOOD}",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Chicken (fowl meat)",
+    "exampleKarbi": "vo'ok",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0067",
+    "enPattern": "fish ({FOOD} meat)",
+    "karbiPattern": "{FOOD}'ok",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Fish (water meat)",
+    "exampleKarbi": "lang'ok",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0068",
+    "enPattern": "roast {FOOD} / cook in bamboo / cook in leaf",
+    "karbiPattern": "{FOOD} phi / mung / ingthu",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Roast meat / Cook in bamboo / Cook in leaf",
+    "exampleKarbi": "ok phi / mung / ingthu",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0069",
+    "enPattern": "are you going to the {PLACE}?",
+    "karbiPattern": "nang bojar dunjima? / nangli {PLACE} si kedamji?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Are you going to the market?",
+    "exampleKarbi": "Nang bojar dunjima? / Nangli hithi si kedamji?",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0070",
+    "enPattern": "daily {PLACE} / market place",
+    "karbiPattern": "{PLACE}-borva / arni-vangta hithi",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Daily market / Market place",
+    "exampleKarbi": "hithi-borva / arni-vangta hithi",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0071",
+    "enPattern": "{SUBJ} want to buy this.",
+    "karbiPattern": "{SUBJ} la namji. / neli han chonam damji (i will buy vegetables)",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I want to buy this.",
+    "exampleKarbi": "Ne la namji. / Neli han chonam damji (I will buy vegetables)",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0072",
+    "enPattern": "{SUBJ} am going to help / i would help.",
+    "karbiPattern": "{SUBJ} nangrapji. / ne hadak do asonte, nangphan nangrapji apotlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am going to help / I would help.",
+    "exampleKarbi": "Ne nangrapji. / Ne hadak do asonte, nangphan nangrapji apotlo.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0073",
+    "enPattern": "{SUBJ} did not hear you.",
+    "karbiPattern": "{SUBJ} nang se náng arju long-le.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I did not hear you.",
+    "exampleKarbi": "Ne nang se náng arju long-le.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0074",
+    "enPattern": "he goes to {PLACE} after having his meal.",
+    "karbiPattern": "alangli an chodetsi, {PLACE} kedam.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "He goes to market after having his meal.",
+    "exampleKarbi": "Alangli an chodetsi, hithi kedam.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0075",
+    "enPattern": "{SUBJ} reached everywhere.",
+    "karbiPattern": "{SUBJ} nahokhok lethai lo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I reached everywhere.",
+    "exampleKarbi": "Ne nahokhok lethai lo.",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0076",
+    "enPattern": "{SUBJ} do not eat. / please do not eat.",
+    "karbiPattern": "{SUBJ} choche. / choikri",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I do not eat. / Please do not eat.",
+    "exampleKarbi": "Ne choche. / choikri",
+    "source": "frames"
+  },
+  {
+    "id": "tpl_0077",
+    "enPattern": "{SUBJ} shall be there where you will get to be",
+    "karbiPattern": "{SUBJ} doji hadak konatma nang kedo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I shall be there where you will get to be",
+    "exampleKarbi": "Ne doji hadak konatma nang kedo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0078",
+    "enPattern": "{SUBJ} come here tomorrow",
+    "karbiPattern": "{SUBJ} penap ladak vangtha",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You come here tomorrow",
+    "exampleKarbi": "Nang penap ladak vangtha",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0079",
+    "enPattern": "{SUBJ} go to the river to take bath",
+    "karbiPattern": "{SUBJ} lang kachingluji pusi langroi kedam",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I go to the river to take bath",
+    "exampleKarbi": "Ne lang kachingluji pusi langroi kedam",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0080",
+    "enPattern": "{SUBJ} like to come",
+    "karbiPattern": "{SUBJ} kevangji neninghang",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I like to come",
+    "exampleKarbi": "Ne kevangji neninghang",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0081",
+    "enPattern": "{SUBJ} had to weave cloth, but i did not weave",
+    "karbiPattern": "{SUBJ} pe thak nangji apotlo, bonta ne thakthe detlo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I had to weave cloth, but I did not weave",
+    "exampleKarbi": "Ne pe thak nangji apotlo, bonta ne thakthe detlo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0082",
+    "enPattern": "{SUBJ} just tell him something",
+    "karbiPattern": "{SUBJ} laphan kethan jo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I just tell him something",
+    "exampleKarbi": "Ne laphan kethan jo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0083",
+    "enPattern": "{SUBJ} have finished eating {FOOD}",
+    "karbiPattern": "{SUBJ} {FOOD} cho tang'etlo",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I have finished eating rice",
+    "exampleKarbi": "Ne an cho tang'etlo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0084",
+    "enPattern": "{SUBJ} had been working here before i left",
+    "karbiPattern": "{SUBJ} kedam aphrang ladak klem tekanglang",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I had been working here before I left",
+    "exampleKarbi": "Ne kedam aphrang ladak klem tekanglang",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0085",
+    "enPattern": "he would have gone {PLACE}",
+    "karbiPattern": "la {PLACE} dam'etpo",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "He would have gone home",
+    "exampleKarbi": "La hem dam'etpo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0086",
+    "enPattern": "{SUBJ} show pity to john",
+    "karbiPattern": "{SUBJ} john aphan kanghon pilo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I show pity to John",
+    "exampleKarbi": "Ne John aphan kanghon pilo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0087",
+    "enPattern": "{SUBJ} often go there",
+    "karbiPattern": "{SUBJ} ahut adak pen hadak dam",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I often go there",
+    "exampleKarbi": "Ne ahut adak pen hadak dam",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0088",
+    "enPattern": "{SUBJ} are poor, because of your laziness",
+    "karbiPattern": "{SUBJ} seletpik, banso athesi dukvok lo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You are poor, because of your laziness",
+    "exampleKarbi": "Nang seletpik, banso athesi dukvok lo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0089",
+    "enPattern": "{SUBJ} do not work",
+    "karbiPattern": "{SUBJ} kam klemkle",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I do not work",
+    "exampleKarbi": "Ne kam klemkle",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0090",
+    "enPattern": "{SUBJ} am not eating {FOOD}",
+    "karbiPattern": "{SUBJ} {FOOD} kecho kali",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I am not eating rice",
+    "exampleKarbi": "Ne an kecho kali",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0091",
+    "enPattern": "{SUBJ} am working",
+    "karbiPattern": "{SUBJ} kam keklem",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am working",
+    "exampleKarbi": "Ne kam keklem",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0092",
+    "enPattern": "{SUBJ} am not working",
+    "karbiPattern": "{SUBJ} kam keklem kali",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am not working",
+    "exampleKarbi": "Ne kam keklem kali",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0093",
+    "enPattern": "{SUBJ} play football",
+    "karbiPattern": "{SUBJ} football pathu",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I play football",
+    "exampleKarbi": "Ne football pathu",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0094",
+    "enPattern": "{SUBJ} come here",
+    "karbiPattern": "{SUBJ} dak vanglo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "We come here",
+    "exampleKarbi": "Netum dak vanglo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0095",
+    "enPattern": "{SUBJ} should eat two bananas",
+    "karbiPattern": "{SUBJ} lothe theni chonangji",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should eat two bananas",
+    "exampleKarbi": "Nang lothe theni chonangji",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0096",
+    "enPattern": "{SUBJ} came on the day before yesterday, didn",
+    "karbiPattern": "{SUBJ} patumidik vang di?",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You came on the day before yesterday, didn",
+    "exampleKarbi": "Nang patumidik vang di?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0097",
+    "enPattern": "oh my god ! what a big {FOOD} !",
+    "karbiPattern": "ba ! {FOOD} kethe ta",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "Oh my god ! what a big fish !",
+    "exampleKarbi": "Ba ! ok kethe ta",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0098",
+    "enPattern": "{SUBJ} know but i do not tell you",
+    "karbiPattern": "{SUBJ} chini sita nangphan nangthanthe",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I know but I do not tell you",
+    "exampleKarbi": "Ne chini sita nangphan nangthanthe",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0099",
+    "enPattern": "{SUBJ} will tell you but you should keep secrete",
+    "karbiPattern": "{SUBJ} nangthanji bonsita nang dip nangji",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I will tell you but you should keep secrete",
+    "exampleKarbi": "Ne nangthanji bonsita nang dip nangji",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0100",
+    "enPattern": "{SUBJ} am getting ready for eating meal",
+    "karbiPattern": "{SUBJ} an kechoji aphan chisikbomlo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am getting ready for eating meal",
+    "exampleKarbi": "Ne an kechoji aphan chisikbomlo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0101",
+    "enPattern": "{SUBJ} think (i) will come",
+    "karbiPattern": "{SUBJ} vangji pusi mathalo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I think (I) will come",
+    "exampleKarbi": "Ne vangji pusi mathalo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0102",
+    "enPattern": "{SUBJ} am ready to eat",
+    "karbiPattern": "{SUBJ} kechoji aphan chisiklo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am ready to eat",
+    "exampleKarbi": "Ne kechoji aphan chisiklo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0103",
+    "enPattern": "{SUBJ} came soon after the rain",
+    "karbiPattern": "{SUBJ} arve hamdet pen vangjuilo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I came soon after the rain",
+    "exampleKarbi": "Ne arve hamdet pen vangjuilo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0104",
+    "enPattern": "he goes to {PLACE} by bus",
+    "karbiPattern": "alangli bus pensi {PLACE} kedam",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "He goes to Diphu by bus",
+    "exampleKarbi": "Alangli bus pensi Diphu kedam",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0105",
+    "enPattern": "sweeping of {PLACE} has done by sika",
+    "karbiPattern": "sika pen ajoksi {PLACE} karkok petanglo",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Sweeping of house has done by Sika",
+    "exampleKarbi": "Sika pen ajoksi hem karkok petanglo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0106",
+    "enPattern": "{SUBJ} go with me",
+    "karbiPattern": "{SUBJ} nelong nangdun non",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You go with me",
+    "exampleKarbi": "Nang nelong nangdun non",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0107",
+    "enPattern": "i prepare food for eating {FOOD}",
+    "karbiPattern": "{FOOD} kechoji aphansi ne an kitun",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "I prepare food for eating rice",
+    "exampleKarbi": "An kechoji aphansi ne an kitun",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0108",
+    "enPattern": "in order to cook {FOOD} for them",
+    "karbiPattern": "alanglitum aphan {FOOD} kitunpiji aphan",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "in order to cook rice for them",
+    "exampleKarbi": "Alanglitum aphan an kitunpiji aphan",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0109",
+    "enPattern": "{SUBJ} have a gold ring",
+    "karbiPattern": "{SUBJ} along ser arnan ehong do",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "We have a gold ring",
+    "exampleKarbi": "Netum along ser arnan ehong do",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0110",
+    "enPattern": "{SUBJ} must stay with me",
+    "karbiPattern": "{SUBJ} nelong dovek nangji",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You must stay with me",
+    "exampleKarbi": "Nang nelong dovek nangji",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0111",
+    "enPattern": "it is at {PLACE}",
+    "karbiPattern": "la ha {PLACE} si do",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "It is at home",
+    "exampleKarbi": "La ha hem si do",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0112",
+    "enPattern": "{SUBJ} bring venison from the hill",
+    "karbiPattern": "{SUBJ} inglong pen thijok a'ok van",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I bring venison from the hill",
+    "exampleKarbi": "Ne inglong pen thijok a'ok van",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0113",
+    "enPattern": "{SUBJ} came back from the meeting",
+    "karbiPattern": "{SUBJ} mei along pen vangjui",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I came back from the meeting",
+    "exampleKarbi": "Ne mei along pen vangjui",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0114",
+    "enPattern": "{SUBJ} go straight along the road",
+    "karbiPattern": "{SUBJ} tovar kengkengsi kedam",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I go straight along the road",
+    "exampleKarbi": "Ne tovar kengkengsi kedam",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0115",
+    "enPattern": "{SUBJ} got stumbling all along the road",
+    "karbiPattern": "{SUBJ} tovar soding kachingkoipon",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I got stumbling all along the road",
+    "exampleKarbi": "Ne tovar soding kachingkoipon",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0116",
+    "enPattern": "still trying to see the {FOOD}",
+    "karbiPattern": "{FOOD} langlanglanglang",
+    "slots": [
+      "FOOD"
+    ],
+    "exampleEn": "still trying to see the water",
+    "exampleKarbi": "lang langlanglanglang",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0117",
+    "enPattern": "{SUBJ} esteem your favour.",
+    "karbiPattern": "{SUBJ} nang morom nang kroy lo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I esteem your favour.",
+    "exampleKarbi": "Ne nang morom nang kroy lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0118",
+    "enPattern": "{SUBJ} have eaten {FOOD}",
+    "karbiPattern": "{SUBJ} {FOOD} cho et'lo",
+    "slots": [
+      "FOOD",
+      "SUBJ"
+    ],
+    "exampleEn": "I have eaten rice",
+    "exampleKarbi": "Ne an cho et'lo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0119",
+    "enPattern": "{SUBJ} alway have bath",
+    "karbiPattern": "{SUBJ} kaita lang chinglu",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I alway have bath",
+    "exampleKarbi": "Ne kaita lang chinglu",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0120",
+    "enPattern": "{SUBJ} is eating his meal",
+    "karbiPattern": "{SUBJ} an kecho lo",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is eating his meal",
+    "exampleKarbi": "Alang an kecho lo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0121",
+    "enPattern": "{SUBJ} please stay here for sometime",
+    "karbiPattern": "{SUBJ} malomso dak dotha dei",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You please stay here for sometime",
+    "exampleKarbi": "Nang malomso dak dotha dei",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0122",
+    "enPattern": "{SUBJ} am going",
+    "karbiPattern": "{SUBJ} kedamlo ho",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am going",
+    "exampleKarbi": "Ne kedamlo ho",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0123",
+    "enPattern": "{SUBJ} shall go tomorrow",
+    "karbiPattern": "{SUBJ} penapsi damji",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I shall go tomorrow",
+    "exampleKarbi": "Ne penapsi damji",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0124",
+    "enPattern": "{SUBJ} am here",
+    "karbiPattern": "{SUBJ} daksi do",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am here",
+    "exampleKarbi": "Ne daksi do",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0125",
+    "enPattern": "is anyone at {PLACE}?",
+    "karbiPattern": "{PLACE} along arleng do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is anyone at home?",
+    "exampleKarbi": "Hem along arleng do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0126",
+    "enPattern": "{PLACE} has ended",
+    "karbiPattern": "{PLACE} jut etlo / skul chekaklo",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "School has ended",
+    "exampleKarbi": "Skul jut etlo / Skul chekaklo",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0127",
+    "enPattern": "{SUBJ} are late.",
+    "karbiPattern": "{SUBJ} pader tang lo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "We are late.",
+    "exampleKarbi": "Netum pader tang lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0128",
+    "enPattern": "{SUBJ} is bored.",
+    "karbiPattern": "{SUBJ} donosi ong.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is bored.",
+    "exampleKarbi": "Alang donosi ong.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0129",
+    "enPattern": "his/her mother went to the {PLACE}.",
+    "karbiPattern": "apei {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her mother went to the market.",
+    "exampleKarbi": "Apei hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0130",
+    "enPattern": "his/her mother is not at {PLACE}.",
+    "karbiPattern": "apei {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her mother is not at home.",
+    "exampleKarbi": "Apei hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0131",
+    "enPattern": "his/her father went to the {PLACE}.",
+    "karbiPattern": "apo {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her father went to the market.",
+    "exampleKarbi": "Apo hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0132",
+    "enPattern": "his/her mother is at {PLACE}.",
+    "karbiPattern": "apei {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her mother is at home.",
+    "exampleKarbi": "Apei hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0133",
+    "enPattern": "his/her daughter went to the {PLACE}.",
+    "karbiPattern": "asopi {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her daughter went to the market.",
+    "exampleKarbi": "Asopi hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0134",
+    "enPattern": "his/her father is not at {PLACE}.",
+    "karbiPattern": "apo {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her father is not at home.",
+    "exampleKarbi": "Apo hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0135",
+    "enPattern": "his/her son went to the {PLACE}.",
+    "karbiPattern": "asopo {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her son went to the market.",
+    "exampleKarbi": "Asopo hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0136",
+    "enPattern": "his/her father is at {PLACE}.",
+    "karbiPattern": "apo {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her father is at home.",
+    "exampleKarbi": "Apo hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0137",
+    "enPattern": "your mother went to the {PLACE}.",
+    "karbiPattern": "nangpei {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your mother went to the market.",
+    "exampleKarbi": "Nangpei hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0138",
+    "enPattern": "his/her daughter is not at {PLACE}.",
+    "karbiPattern": "asopi {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her daughter is not at home.",
+    "exampleKarbi": "Asopi hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0139",
+    "enPattern": "your father went to the {PLACE}.",
+    "karbiPattern": "nangpo {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your father went to the market.",
+    "exampleKarbi": "Nangpo hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0140",
+    "enPattern": "his/her daughter is at {PLACE}.",
+    "karbiPattern": "asopi {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her daughter is at home.",
+    "exampleKarbi": "Asopi hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0141",
+    "enPattern": "your son went to the {PLACE}.",
+    "karbiPattern": "nangsopo {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your son went to the market.",
+    "exampleKarbi": "Nangsopo hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0142",
+    "enPattern": "his/her son is not at {PLACE}.",
+    "karbiPattern": "asopo {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her son is not at home.",
+    "exampleKarbi": "Asopo hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0143",
+    "enPattern": "my mother went to the {PLACE}.",
+    "karbiPattern": "nepei {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My mother went to the market.",
+    "exampleKarbi": "Nepei hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0144",
+    "enPattern": "his/her son is at {PLACE}.",
+    "karbiPattern": "asopo {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "His/her son is at home.",
+    "exampleKarbi": "Asopo hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0145",
+    "enPattern": "my father went to the {PLACE}.",
+    "karbiPattern": "nepo {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My father went to the market.",
+    "exampleKarbi": "Nepo hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0146",
+    "enPattern": "your mother is not at {PLACE}.",
+    "karbiPattern": "nangpei {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your mother is not at home.",
+    "exampleKarbi": "Nangpei hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0147",
+    "enPattern": "my daughter went to the {PLACE}.",
+    "karbiPattern": "nesopi {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My daughter went to the market.",
+    "exampleKarbi": "Nesopi hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0148",
+    "enPattern": "your mother is at {PLACE}.",
+    "karbiPattern": "nangpei {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your mother is at home.",
+    "exampleKarbi": "Nangpei hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0149",
+    "enPattern": "my son went to the {PLACE}.",
+    "karbiPattern": "nesopo {PLACE} dam lo.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My son went to the market.",
+    "exampleKarbi": "Nesopo hithi dam lo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0150",
+    "enPattern": "your father is not at {PLACE}.",
+    "karbiPattern": "nangpo {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your father is not at home.",
+    "exampleKarbi": "Nangpo hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0151",
+    "enPattern": "your father is at {PLACE}.",
+    "karbiPattern": "nangpo {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your father is at home.",
+    "exampleKarbi": "Nangpo hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0152",
+    "enPattern": "your son is not at {PLACE}.",
+    "karbiPattern": "nangsopo {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your son is not at home.",
+    "exampleKarbi": "Nangsopo hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0153",
+    "enPattern": "your son is at {PLACE}.",
+    "karbiPattern": "nangsopo {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Your son is at home.",
+    "exampleKarbi": "Nangsopo hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0154",
+    "enPattern": "my mother is not at {PLACE}.",
+    "karbiPattern": "nepei {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My mother is not at home.",
+    "exampleKarbi": "Nepei hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0155",
+    "enPattern": "my mother is at {PLACE}.",
+    "karbiPattern": "nepei {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My mother is at home.",
+    "exampleKarbi": "Nepei hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0156",
+    "enPattern": "my father is not at {PLACE}.",
+    "karbiPattern": "nepo {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My father is not at home.",
+    "exampleKarbi": "Nepo hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0157",
+    "enPattern": "my father is at {PLACE}.",
+    "karbiPattern": "nepo {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My father is at home.",
+    "exampleKarbi": "Nepo hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0158",
+    "enPattern": "my daughter is not at {PLACE}.",
+    "karbiPattern": "nesopi {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My daughter is not at home.",
+    "exampleKarbi": "Nesopi hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0159",
+    "enPattern": "my daughter is at {PLACE}.",
+    "karbiPattern": "nesopi {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My daughter is at home.",
+    "exampleKarbi": "Nesopi hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0160",
+    "enPattern": "my son is not at {PLACE}.",
+    "karbiPattern": "nesopo {PLACE} ave.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My son is not at home.",
+    "exampleKarbi": "Nesopo hem ave.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0161",
+    "enPattern": "my son is at {PLACE}.",
+    "karbiPattern": "nesopo {PLACE} do.",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "My son is at home.",
+    "exampleKarbi": "Nesopo hem do.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0162",
+    "enPattern": "is his/her mother at {PLACE}?",
+    "karbiPattern": "apei {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is his/her mother at home?",
+    "exampleKarbi": "Apei hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0163",
+    "enPattern": "is his/her father at {PLACE}?",
+    "karbiPattern": "apo {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is his/her father at home?",
+    "exampleKarbi": "Apo hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0164",
+    "enPattern": "is his/her daughter at {PLACE}?",
+    "karbiPattern": "asopi {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is his/her daughter at home?",
+    "exampleKarbi": "Asopi hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0165",
+    "enPattern": "is his/her son at {PLACE}?",
+    "karbiPattern": "asopo {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is his/her son at home?",
+    "exampleKarbi": "Asopo hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0166",
+    "enPattern": "is your mother at {PLACE}?",
+    "karbiPattern": "nangpei {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is your mother at home?",
+    "exampleKarbi": "Nangpei hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0167",
+    "enPattern": "is your father at {PLACE}?",
+    "karbiPattern": "nangpo {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is your father at home?",
+    "exampleKarbi": "Nangpo hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0168",
+    "enPattern": "is your son at {PLACE}?",
+    "karbiPattern": "nangsopo {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is your son at home?",
+    "exampleKarbi": "Nangsopo hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0169",
+    "enPattern": "is my mother at {PLACE}?",
+    "karbiPattern": "nepei {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is my mother at home?",
+    "exampleKarbi": "Nepei hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0170",
+    "enPattern": "is my father at {PLACE}?",
+    "karbiPattern": "nepo {PLACE} do ma?",
+    "slots": [
+      "PLACE"
+    ],
+    "exampleEn": "Is my father at home?",
+    "exampleKarbi": "Nepo hem do ma?",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0171",
+    "enPattern": "{SUBJ} is helping.",
+    "karbiPattern": "{SUBJ} rapbom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is helping.",
+    "exampleKarbi": "Alang rapbom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0172",
+    "enPattern": "{SUBJ} will help (later or maybe).",
+    "karbiPattern": "{SUBJ} rapji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will help (later or maybe).",
+    "exampleKarbi": "Alang rapji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0173",
+    "enPattern": "{SUBJ} will help (soon).",
+    "karbiPattern": "{SUBJ} rappo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will help (soon).",
+    "exampleKarbi": "Alang rappo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0174",
+    "enPattern": "{SUBJ} need not help.",
+    "karbiPattern": "{SUBJ} rap nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not help.",
+    "exampleKarbi": "Nang rap nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0175",
+    "enPattern": "{SUBJ} should help.",
+    "karbiPattern": "{SUBJ} rap nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should help.",
+    "exampleKarbi": "Nang rap nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0176",
+    "enPattern": "{SUBJ} has helped.",
+    "karbiPattern": "{SUBJ} rap'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has helped.",
+    "exampleKarbi": "Alang rap'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0177",
+    "enPattern": "{SUBJ} are helping.",
+    "karbiPattern": "{SUBJ} rapbom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You are helping.",
+    "exampleKarbi": "Nang rapbom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0178",
+    "enPattern": "{SUBJ} have helped.",
+    "karbiPattern": "{SUBJ} rap'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You have helped.",
+    "exampleKarbi": "Nang rap'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0179",
+    "enPattern": "{SUBJ} am helping.",
+    "karbiPattern": "{SUBJ} rapbom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "I am helping.",
+    "exampleKarbi": "Ne rapbom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0180",
+    "enPattern": "{SUBJ} is working.",
+    "karbiPattern": "{SUBJ} kam klembom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is working.",
+    "exampleKarbi": "Alang kam klembom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0181",
+    "enPattern": "{SUBJ} will work (later or maybe).",
+    "karbiPattern": "{SUBJ} kam klemji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will work (later or maybe).",
+    "exampleKarbi": "Alang kam klemji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0182",
+    "enPattern": "{SUBJ} will work (soon).",
+    "karbiPattern": "{SUBJ} kam klempo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will work (soon).",
+    "exampleKarbi": "Alang kam klempo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0183",
+    "enPattern": "{SUBJ} need not work.",
+    "karbiPattern": "{SUBJ} kam klem nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not work.",
+    "exampleKarbi": "Nang kam klem nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0184",
+    "enPattern": "{SUBJ} should work.",
+    "karbiPattern": "{SUBJ} kam klem nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should work.",
+    "exampleKarbi": "Nang kam klem nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0185",
+    "enPattern": "{SUBJ} has worked.",
+    "karbiPattern": "{SUBJ} kam klem'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has worked.",
+    "exampleKarbi": "Alang kam klem'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0186",
+    "enPattern": "{SUBJ} is studying.",
+    "karbiPattern": "{SUBJ} loh charlibom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is studying.",
+    "exampleKarbi": "Alang loh charlibom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0187",
+    "enPattern": "{SUBJ} will read a book (later or maybe).",
+    "karbiPattern": "{SUBJ} kitap porhiji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will read a book (later or maybe).",
+    "exampleKarbi": "Alang kitap porhiji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0188",
+    "enPattern": "{SUBJ} will read a book (soon).",
+    "karbiPattern": "{SUBJ} kitap porhipo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will read a book (soon).",
+    "exampleKarbi": "Alang kitap porhipo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0189",
+    "enPattern": "{SUBJ} need not read a book.",
+    "karbiPattern": "{SUBJ} kitap porhi nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not read a book.",
+    "exampleKarbi": "Nang kitap porhi nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0190",
+    "enPattern": "{SUBJ} should read a book.",
+    "karbiPattern": "{SUBJ} kitap porhi nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should read a book.",
+    "exampleKarbi": "Nang kitap porhi nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0191",
+    "enPattern": "{SUBJ} read a book.",
+    "karbiPattern": "{SUBJ} kitap porhilo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He read a book.",
+    "exampleKarbi": "Alang kitap porhilo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0192",
+    "enPattern": "{SUBJ} has read a book.",
+    "karbiPattern": "{SUBJ} kitap porhi'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has read a book.",
+    "exampleKarbi": "Alang kitap porhi'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0193",
+    "enPattern": "{SUBJ} does not work.",
+    "karbiPattern": "{SUBJ} kam klemkle.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He does not work.",
+    "exampleKarbi": "Alang kam klemkle.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0194",
+    "enPattern": "{SUBJ} is singing a song.",
+    "karbiPattern": "{SUBJ} lun lunbom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is singing a song.",
+    "exampleKarbi": "Alang lun lunbom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0195",
+    "enPattern": "{SUBJ} will study (later or maybe).",
+    "karbiPattern": "{SUBJ} lo charliji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will study (later or maybe).",
+    "exampleKarbi": "Alang lo charliji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0196",
+    "enPattern": "{SUBJ} will study (soon).",
+    "karbiPattern": "{SUBJ} lo charlipo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will study (soon).",
+    "exampleKarbi": "Alang lo charlipo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0197",
+    "enPattern": "{SUBJ} need not study.",
+    "karbiPattern": "{SUBJ} lo charli nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not study.",
+    "exampleKarbi": "Nang lo charli nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0198",
+    "enPattern": "{SUBJ} should study.",
+    "karbiPattern": "{SUBJ} lo charli nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should study.",
+    "exampleKarbi": "Nang lo charli nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0199",
+    "enPattern": "{SUBJ} has studied.",
+    "karbiPattern": "{SUBJ} lo charli'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has studied.",
+    "exampleKarbi": "Alang lo charli'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0200",
+    "enPattern": "{SUBJ} are working.",
+    "karbiPattern": "{SUBJ} kam klembom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You are working.",
+    "exampleKarbi": "Nang kam klembom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0201",
+    "enPattern": "{SUBJ} will write a letter (later or maybe).",
+    "karbiPattern": "{SUBJ} lo tokji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will write a letter (later or maybe).",
+    "exampleKarbi": "Alang lo tokji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0202",
+    "enPattern": "{SUBJ} will write a letter (soon).",
+    "karbiPattern": "{SUBJ} lo tokpo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will write a letter (soon).",
+    "exampleKarbi": "Alang lo tokpo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0203",
+    "enPattern": "{SUBJ} need not write a letter.",
+    "karbiPattern": "{SUBJ} lo tok nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not write a letter.",
+    "exampleKarbi": "Nang lo tok nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0204",
+    "enPattern": "{SUBJ} should write a letter.",
+    "karbiPattern": "{SUBJ} lo tok nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should write a letter.",
+    "exampleKarbi": "Nang lo tok nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0205",
+    "enPattern": "{SUBJ} wrote a letter.",
+    "karbiPattern": "{SUBJ} lo toklo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He wrote a letter.",
+    "exampleKarbi": "Alang lo toklo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0206",
+    "enPattern": "{SUBJ} has written a letter.",
+    "karbiPattern": "{SUBJ} lo tok'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has written a letter.",
+    "exampleKarbi": "Alang lo tok'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0207",
+    "enPattern": "{SUBJ} sings a song.",
+    "karbiPattern": "{SUBJ} lun kelun.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He sings a song.",
+    "exampleKarbi": "Alang lun kelun.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0208",
+    "enPattern": "{SUBJ} are studying.",
+    "karbiPattern": "{SUBJ} lo charlibom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You are studying.",
+    "exampleKarbi": "Nang lo charlibom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0209",
+    "enPattern": "{SUBJ} will sing a song (later or maybe).",
+    "karbiPattern": "{SUBJ} lun lunji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will sing a song (later or maybe).",
+    "exampleKarbi": "Alang lun lunji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0210",
+    "enPattern": "{SUBJ} will sing a song (soon).",
+    "karbiPattern": "{SUBJ} lun lunpo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will sing a song (soon).",
+    "exampleKarbi": "Alang lun lunpo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0211",
+    "enPattern": "{SUBJ} need not sing a song.",
+    "karbiPattern": "{SUBJ} lun lun nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not sing a song.",
+    "exampleKarbi": "Nang lun lun nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0212",
+    "enPattern": "{SUBJ} should sing a song.",
+    "karbiPattern": "{SUBJ} lun lun nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should sing a song.",
+    "exampleKarbi": "Nang lun lun nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0213",
+    "enPattern": "{SUBJ} sang a song.",
+    "karbiPattern": "{SUBJ} lun lunlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He sang a song.",
+    "exampleKarbi": "Alang lun lunlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0214",
+    "enPattern": "{SUBJ} has sung a song.",
+    "karbiPattern": "{SUBJ} lun lun'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has sung a song.",
+    "exampleKarbi": "Alang lun lun'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0215",
+    "enPattern": "{SUBJ} is standing.",
+    "karbiPattern": "{SUBJ} arjapbom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is standing.",
+    "exampleKarbi": "Alang arjapbom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0216",
+    "enPattern": "{SUBJ} will stand (later or maybe).",
+    "karbiPattern": "{SUBJ} arjapji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will stand (later or maybe).",
+    "exampleKarbi": "Alang arjapji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0217",
+    "enPattern": "{SUBJ} will stand (soon).",
+    "karbiPattern": "{SUBJ} arjappo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will stand (soon).",
+    "exampleKarbi": "Alang arjappo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0218",
+    "enPattern": "{SUBJ} need not stand.",
+    "karbiPattern": "{SUBJ} arjap nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not stand.",
+    "exampleKarbi": "Nang arjap nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0219",
+    "enPattern": "{SUBJ} should stand.",
+    "karbiPattern": "{SUBJ} arjap nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should stand.",
+    "exampleKarbi": "Nang arjap nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0220",
+    "enPattern": "{SUBJ} has stood.",
+    "karbiPattern": "{SUBJ} arjap'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has stood.",
+    "exampleKarbi": "Alang arjap'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0221",
+    "enPattern": "{SUBJ} is crying.",
+    "karbiPattern": "{SUBJ} chirubom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is crying.",
+    "exampleKarbi": "Alang chirubom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0222",
+    "enPattern": "{SUBJ} will cry (later or maybe).",
+    "karbiPattern": "{SUBJ} chiruji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will cry (later or maybe).",
+    "exampleKarbi": "Alang chiruji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0223",
+    "enPattern": "{SUBJ} will cry (soon).",
+    "karbiPattern": "{SUBJ} chirupo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will cry (soon).",
+    "exampleKarbi": "Alang chirupo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0224",
+    "enPattern": "{SUBJ} need not cry.",
+    "karbiPattern": "{SUBJ} chiru nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not cry.",
+    "exampleKarbi": "Nang chiru nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0225",
+    "enPattern": "{SUBJ} should cry.",
+    "karbiPattern": "{SUBJ} chiru nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should cry.",
+    "exampleKarbi": "Nang chiru nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0226",
+    "enPattern": "{SUBJ} has cried.",
+    "karbiPattern": "{SUBJ} chiru'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has cried.",
+    "exampleKarbi": "Alang chiru'etlo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0227",
+    "enPattern": "{SUBJ} is waiting.",
+    "karbiPattern": "{SUBJ} inghongbom.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He is waiting.",
+    "exampleKarbi": "Alang inghongbom.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0228",
+    "enPattern": "{SUBJ} will wait (later or maybe).",
+    "karbiPattern": "{SUBJ} inghongji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will wait (later or maybe).",
+    "exampleKarbi": "Alang inghongji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0229",
+    "enPattern": "{SUBJ} will wait (soon).",
+    "karbiPattern": "{SUBJ} inghongpo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He will wait (soon).",
+    "exampleKarbi": "Alang inghongpo.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0230",
+    "enPattern": "{SUBJ} need not wait.",
+    "karbiPattern": "{SUBJ} inghong nangne.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You need not wait.",
+    "exampleKarbi": "Nang inghong nangne.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0231",
+    "enPattern": "{SUBJ} should wait.",
+    "karbiPattern": "{SUBJ} inghong nangji.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "You should wait.",
+    "exampleKarbi": "Nang inghong nangji.",
+    "source": "verified_source_new"
+  },
+  {
+    "id": "tpl_0232",
+    "enPattern": "{SUBJ} has waited.",
+    "karbiPattern": "{SUBJ} inghong'etlo.",
+    "slots": [
+      "SUBJ"
+    ],
+    "exampleEn": "He has waited.",
+    "exampleKarbi": "Alang inghong'etlo.",
+    "source": "verified_source_new"
+  }
+]

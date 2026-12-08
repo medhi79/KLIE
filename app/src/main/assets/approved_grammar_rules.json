@@ -1,0 +1,849 @@
+[
+  {
+    "id": "gr_002",
+    "category": "Morphology",
+    "name": "A word may contain one or more meaningful morphemes; roots and affixes combine i",
+    "pattern": "heno; ka-heno; heno-pik",
+    "note": "The book treats heno as a root and ka-/ -pik as meaningful pieces in examples."
+  },
+  {
+    "id": "gr_003",
+    "category": "Inflection and derivation",
+    "name": "Inflection adds grammatical information without changing word class; derivation ",
+    "pattern": "cho → kecho; ding → kiding",
+    "note": "Check whether an affix marks grammar or forms a new lexical category."
+  },
+  {
+    "id": "gr_004",
+    "category": "Word formation",
+    "name": "The book describes inflection, compounding, derivation, affixation, reduplicatio",
+    "pattern": "See examples in the affix and compound sections.",
+    "note": "Use the source’s named process when explaining how a form was built."
+  },
+  {
+    "id": "gr_005",
+    "category": "Basic clause order",
+    "name": "The predominant simple-sentence order is Subject–Object–Verb (SOV).",
+    "pattern": "Ne lang jun. “I drink water.”",
+    "note": "Place the verb at the end of a plain declarative clause."
+  },
+  {
+    "id": "gr_006",
+    "category": "Double objects",
+    "name": "When direct and indirect objects both occur, the source gives Direct Object–Indi",
+    "pattern": "kitap nephan nepitha “give a book to me”",
+    "note": "Order the thing given before the recipient, then the verb."
+  },
+  {
+    "id": "gr_007",
+    "category": "Postpositions",
+    "name": "Relational words generally follow the noun or pronoun they govern.",
+    "pattern": "hem arlo “inside the house”; bus pen “by bus”",
+    "note": "Put the place/means marker after its noun phrase."
+  },
+  {
+    "id": "gr_008",
+    "category": "Subject omission",
+    "name": "The subject can be omitted in imperative clauses; reflexive constructions can al",
+    "pattern": "kitap porhinon “read a book”",
+    "note": "Use an imperative verb form when context supplies the addressee."
+  },
+  {
+    "id": "gr_009",
+    "category": "Adjective placement",
+    "name": "When qualifying a noun, the adjective follows it in the source’s word-position e",
+    "pattern": "Longki monit mesen “Longki is a good man.”",
+    "note": "Keep the noun–adjective example pattern; distinguish a predicate/subject adjective construction."
+  },
+  {
+    "id": "gr_010",
+    "category": "Pronouns",
+    "name": "Short and honorific pronoun forms are distinguished; plural forms commonly use -",
+    "pattern": "ne/neli; nang/nangli; alang/la",
+    "note": "Choose a form appropriate to the source’s stated honorific distinction."
+  },
+  {
+    "id": "gr_011",
+    "category": "Plural pronouns and nouns",
+    "name": "The source uses -tum with pronouns and -tum/-atum with some nouns; animate group",
+    "pattern": "ne → netum; chainong → chainong atum",
+    "note": "Do not add a plural marker mechanically to every noun; follow the noun type examples."
+  },
+  {
+    "id": "gr_012",
+    "category": "Classifiers",
+    "name": "Counted nouns use classifiers selected by object type; with numerals above one, ",
+    "pattern": "nujok hong-thom “three pillars”; voti i-pum “one egg”",
+    "note": "Choose a classifier from the book’s shape/type lists before forming a counted phrase."
+  },
+  {
+    "id": "gr_013",
+    "category": "Numeral one",
+    "name": "The free form isi can stand without a classifier; bound forms i-/e- occur with c",
+    "pattern": "monit inut “one man”; kitap epak “one book”",
+    "note": "Use the classifier form for a counted noun where the source gives one."
+  },
+  {
+    "id": "gr_014",
+    "category": "Nominalization",
+    "name": "The prefixes ka-, ke-, and ki- can nominalize roots or form noun-like and adject",
+    "pattern": "kecho “eating”; kethom “three”; keme “good”",
+    "note": "Read the prefix together with the root and the example’s part of speech."
+  },
+  {
+    "id": "gr_015",
+    "category": "Causative",
+    "name": "The book gives pa-/pe- as causative prefixes in examples.",
+    "pattern": "pachini “let know”; pecho “feed/make eat”",
+    "note": "Use the causative form when the subject causes another participant to do the action."
+  },
+  {
+    "id": "gr_016",
+    "category": "Reflexive and middle marking",
+    "name": "The source describes cha-, che-, chi-, and cho- as reflexive/subjective forms an",
+    "pattern": "arjap → charjap; inghu → chonghu",
+    "note": "The exact interpretation depends on the verb and construction; consult the cited example."
+  },
+  {
+    "id": "gr_017",
+    "category": "Compounding",
+    "name": "Two roots can combine; the source illustrates noun+noun, noun+adjective, noun+ve",
+    "pattern": "keng + phu → kengphu “knee”",
+    "note": "Use the compound examples as lexical patterns, not as a free rule that every pair can combine."
+  },
+  {
+    "id": "gr_018",
+    "category": "Simple present",
+    "name": "The source uses the unmarked verb for simple present; ke-/ka- forms are also sho",
+    "pattern": "Ne hem dam “I go home”; alangli lo ketok “He writes a book.”",
+    "note": "Keep the simple verb form for the book’s unmarked present examples."
+  },
+  {
+    "id": "gr_019",
+    "category": "Present continuous",
+    "name": "Add -bom after the verb base for a present continuous example.",
+    "pattern": "Ne an chobom “I am eating rice.”",
+    "note": "Verb base + -bom."
+  },
+  {
+    "id": "gr_020",
+    "category": "Present perfect",
+    "name": "The source shows -etlo and -tangetlo for completed action in the present-perfect",
+    "pattern": "Ne an cho’etlo “I have eaten rice.”",
+    "note": "Verb base + perfect marker; preserve the source spelling used in the chosen example."
+  },
+  {
+    "id": "gr_021",
+    "category": "Past simple",
+    "name": "The book shows -lo as a past/realis form; a time adverb can make the time clear ",
+    "pattern": "La school dunlo “He went to school.”",
+    "note": "Use a past example from the source and note that context can carry tense information."
+  },
+  {
+    "id": "gr_022",
+    "category": "Past continuous",
+    "name": "Add -bomlo for the past continuous examples.",
+    "pattern": "Ne an chobomlo “I was eating rice.”",
+    "note": "Verb base + -bomlo."
+  },
+  {
+    "id": "gr_023",
+    "category": "Future",
+    "name": "The source contrasts -po for near/definite future and -ji for distant/dubitative",
+    "pattern": "dampo; damji",
+    "note": "Choose the suffix according to the intention described in the source."
+  },
+  {
+    "id": "gr_024",
+    "category": "Future continuous and perfect",
+    "name": "The book gives -bomji/-bompo for future continuous and -etpo/-etji forms for fut",
+    "pattern": "tokbomji; tok’etpo; tokbomjilang",
+    "note": "Use the compound aspect/tense sequence shown in the cited examples."
+  },
+  {
+    "id": "gr_025",
+    "category": "Obligation and ability",
+    "name": "The examples contrast modal expressions such as -nangji, -nangpo, -me, -un, and ",
+    "pattern": "Nang pathu nangji; Nang pathu un; Nang pathu thek",
+    "note": "Select the source form matching “should,” “have to,” “may,” “able,” or “can.”"
+  },
+  {
+    "id": "gr_026",
+    "category": "Imperative",
+    "name": "The source uses -non for a direct imperative and gives -nang as a future/inclusi",
+    "pattern": "dunnon “go”; dam nang “let’s go”",
+    "note": "Use the imperative form without an overt subject where appropriate."
+  },
+  {
+    "id": "gr_027",
+    "category": "Polite imperative",
+    "name": "The honorific particle -ik can precede imperative -tha/-tu in polite requests or",
+    "pattern": "vang iktha “please come”; vang iktu",
+    "note": "Add the honorific particle in the order shown in the source."
+  },
+  {
+    "id": "gr_028",
+    "category": "Prohibitive",
+    "name": "The source marks prohibitions with -ri.",
+    "pattern": "vangri “don’t come”; chori “don’t eat”",
+    "note": "Verb base + -ri."
+  },
+  {
+    "id": "gr_029",
+    "category": "Single negation",
+    "name": "The negative marker -e is added to the qualifying verb/adjective syllable; the s",
+    "pattern": "cho → choche; dam → damde",
+    "note": "Use the exact negative form in the source; do not assume one surface pattern fits every verb."
+  },
+  {
+    "id": "gr_030",
+    "category": "Stative negation",
+    "name": "The source uses ave for “be/have not” in existential/possessive examples.",
+    "pattern": "Neli dak do / Neli dak ave",
+    "note": "Use the separate stative negative shown for existence/possession."
+  },
+  {
+    "id": "gr_031",
+    "category": "Predicate negation",
+    "name": "In equational/descriptive examples, kali or other negative forms follow the pred",
+    "pattern": "La kalang. / La kali.",
+    "note": "Keep the negative particle after the predicate in the source examples."
+  },
+  {
+    "id": "gr_032",
+    "category": "Yes/no question",
+    "name": "Add -ma at the end when no interrogative pronoun is present.",
+    "pattern": "Nang nephan chini ma?",
+    "note": "Sentence + -ma."
+  },
+  {
+    "id": "gr_033",
+    "category": "Wh-questions",
+    "name": "The source forms emphatic wh-words with ko-; -lo, -po, -ching, or -si can also o",
+    "pattern": "komat “who”; kopi “what”; konat “where”",
+    "note": "Select the question root and retain the source’s suffix when the example uses one."
+  },
+  {
+    "id": "gr_034",
+    "category": "Conditional",
+    "name": "The book gives jongsi as an optional “if” word and shows clause markers includin",
+    "pattern": "Nang vangpote, ne damthupo.",
+    "note": "Put the condition before the main clause in the cited patterns."
+  },
+  {
+    "id": "gr_035",
+    "category": "Conjunctions and particles",
+    "name": "The source describes connectors such as bonta “but” and particles including aru,",
+    "pattern": "Ne pe thak nangji apotlo, bonta ne thakthe detlo.",
+    "note": "Use the connector between clauses; check each particle’s specific function."
+  },
+  {
+    "id": "gr_036",
+    "category": "Case: topic/focus",
+    "name": "The source gives -ke, -si, and -le as optional nominative/topic/focus markers wi",
+    "pattern": "Monitke thivekji; Ramsi labangso alam kachini.",
+    "note": "Attach the marker to the noun/pronoun it marks."
+  },
+  {
+    "id": "gr_037",
+    "category": "Case: instrument and source",
+    "name": "-pen/-pensi can mark instrument, accompaniment, or source/separation in the exam",
+    "pattern": "bus pensi; inglong pen",
+    "note": "The case interpretation comes from the noun and verb context."
+  },
+  {
+    "id": "gr_038",
+    "category": "Case: object and beneficiary",
+    "name": "-phan/-aphan appears with human objects and in dative/purpose/benefactive constr",
+    "pattern": "nephan; Kareng aphan",
+    "note": "Use the source’s form for the person/goal; the book notes overlap among case functions."
+  },
+  {
+    "id": "gr_039",
+    "category": "Case: location and direction",
+    "name": "-long/-along can mark location or goal; the source also gives ha-, si, and arlo ",
+    "pattern": "hem arlo; school along",
+    "note": "The same form may mark location or destination; use the motion/context distinction."
+  },
+  {
+    "id": "gr_040",
+    "category": "Stress and tone",
+    "name": "The grammar documents tone/stress contrasts and homographs whose meaning differs",
+    "pattern": "cho “axe” / cho “eat”; arleng “man” / “slope”",
+    "note": "Do not treat spelling alone as enough to resolve every homograph; listen/check pronunciation."
+  },
+  {
+    "id": "gr_041",
+    "category": "KLDB: 8 Parts of Speech (Lamphlak son nerkep)",
+    "name": "Karbi divides words into 8 classes: Men (Noun), Menlar (Pronoun), Menklar (Adjec",
+    "pattern": "Men: hem; Menlar: ne; Sai: klem; Lamvek: bonta",
+    "note": ""
+  },
+  {
+    "id": "gr_042",
+    "category": "KLDB: 5 Noun Types (Men son pho)",
+    "name": "Nouns are classified into Men amen (Proper), Men purap (Common), Men pangrum (Co",
+    "pattern": "Diphu (Men amen), kitap (Men purap), lang (Men hormu)",
+    "note": ""
+  },
+  {
+    "id": "gr_043",
+    "category": "KLDB: Non Hut (Present Tense)",
+    "name": "Present/habitual tense uses the base or nominalized verb without past/future suf",
+    "pattern": "Laso asai ne si keklem. (I do this work.)",
+    "note": ""
+  },
+  {
+    "id": "gr_044",
+    "category": "KLDB: Chu Hut (Past Tense: -lo / -etlo)",
+    "name": "Past/completed actions attach -lo or -etlo to the verb stem.",
+    "pattern": "Laso asai ne si keklemlo. (I did this work.)",
+    "note": ""
+  },
+  {
+    "id": "gr_045",
+    "category": "KLDB: Mo Hut (Future Tense: -ji / -po)",
+    "name": "Future actions attach -ji (irrealis/will) or -po (near future/shall) to the verb",
+    "pattern": "Laso asai ne klemji. / Laso asai ne klempo. (I will do this work.)",
+    "note": ""
+  },
+  {
+    "id": "gr_046",
+    "category": "KLDB: Prefixes ke-/ka-, pa-/pang-, che-/ching-",
+    "name": "ke-/ka- forms verbal nouns/adjectives; pa-/pang- forms causatives; che-/ching- m",
+    "pattern": "keklem (doing), pangrum (gather), ke'er (red)",
+    "note": ""
+  },
+  {
+    "id": "gr_047",
+    "category": "KLDB: Imperatives (-non/-tha/-nang) & Prohibitives (-nangne/-ri)",
+    "name": "Commands/obligations use -non, -tha, or -nang; negative commands (do not) use na",
+    "pattern": "Kethe aphan man pinang. (Respect elders.) / Hor jun nangne. (Do not drink rice-beer.)",
+    "note": ""
+  },
+  {
+    "id": "gr_048",
+    "category": "KLDB: Noun Classifiers (bang, jon, hum, ison)",
+    "name": "Karbi uses classifiers before numerals: bang (people), jon (animals/months), hum",
+    "pattern": "bang hini (two people), jon kep (ten animals), hum isi (one house)",
+    "note": ""
+  },
+  {
+    "id": "gr_049",
+    "category": "R01: Word order",
+    "name": "Subject - Object - Verb (SOV). Adverbs and place words come before the verb; the",
+    "pattern": "Ne an cho (I eat rice)",
+    "note": ""
+  },
+  {
+    "id": "gr_050",
+    "category": "R02: Pronouns (plain)",
+    "name": "ne = I, nang = you, la / alang = he, she, it. Plural: add -tum (netum, nangtum, ",
+    "pattern": "Ne an cho (I eat rice)",
+    "note": ""
+  },
+  {
+    "id": "gr_051",
+    "category": "R03: Pronouns (polite)",
+    "name": "-li forms: neli, nangli, alangli. Used for respect; very frequent in the supplie",
+    "pattern": "Nangli mesen lang?",
+    "note": ""
+  },
+  {
+    "id": "gr_052",
+    "category": "R04: Object pronoun",
+    "name": "Pronoun + phan = object: nephan (me), nangphan (you), laphan (him/her). Nouns ta",
+    "pattern": "Neliphan diyah non (Forgive me)",
+    "note": ""
+  },
+  {
+    "id": "gr_053",
+    "category": "R05: Present",
+    "name": "Bare verb (no marker). Habitual and general present. [Pattern: S + O + V]",
+    "pattern": "Ne an cho (I eat rice)",
+    "note": ""
+  },
+  {
+    "id": "gr_054",
+    "category": "R06: Continuous",
+    "name": "Add -bom after the verb: am/is/are doing. [Pattern: V + bom]",
+    "pattern": "Ne an chobom (I am eating rice)",
+    "note": ""
+  },
+  {
+    "id": "gr_055",
+    "category": "R07: Past",
+    "name": "Add -lo after the verb. With a past time word (patumi) -lo may be dropped. [Patt",
+    "pattern": "Ne an cholo (I ate rice)",
+    "note": ""
+  },
+  {
+    "id": "gr_056",
+    "category": "R08: Perfect",
+    "name": "Add -etlo (or -tanglo): has/have done. [Pattern: V + etlo]",
+    "pattern": "Ne an cho'etlo (I have eaten rice)",
+    "note": ""
+  },
+  {
+    "id": "gr_057",
+    "category": "R09: Future (later / maybe)",
+    "name": "Add -ji. Also used for purpose with aphan. [Pattern: V + ji]",
+    "pattern": "Ne penapsi damji (I shall go tomorrow)",
+    "note": ""
+  },
+  {
+    "id": "gr_058",
+    "category": "R10: Future (soon / sure)",
+    "name": "Add -po: near or certain future. [Pattern: V + po]",
+    "pattern": "La non amat dampo? (He will go just now?)",
+    "note": ""
+  },
+  {
+    "id": "gr_059",
+    "category": "R11: Yes/no question",
+    "name": "Add ma at the end of the statement (rising tone). [Pattern: S O V + ma]",
+    "pattern": "Nang an choji ma? (Will you eat rice?)",
+    "note": ""
+  },
+  {
+    "id": "gr_060",
+    "category": "R12: Question words",
+    "name": "kopi (what), komat (who), konat (where), mantu (when), ko'an (how much/many), ko",
+    "pattern": "Nang mantulo kevangji? (When will you come?)",
+    "note": ""
+  },
+  {
+    "id": "gr_061",
+    "category": "R13: Negation of verbs",
+    "name": "Verb + repeated first consonant(s) of the last syllable + -e: cho -> choche, dam",
+    "pattern": "Ne choche (I do not eat)",
+    "note": ""
+  },
+  {
+    "id": "gr_062",
+    "category": "R14: Past negative",
+    "name": "Negative verb + det (lo): thakthe detlo, vangve + det. [Pattern: neg V + detlo]",
+    "pattern": "Ne thakthe detlo (I did not weave)",
+    "note": ""
+  },
+  {
+    "id": "gr_063",
+    "category": "R15: Exist / have / not have",
+    "name": "do = be, stay, have. ave = there is not. Possession: object + do / ave.",
+    "pattern": "Ne tangka ave (I have no money)",
+    "note": ""
+  },
+  {
+    "id": "gr_064",
+    "category": "R16: kali",
+    "name": "kali = it is not (nouns and clauses).",
+    "pattern": "La nekitap kali (This is not my book)",
+    "note": ""
+  },
+  {
+    "id": "gr_065",
+    "category": "R17: Command (now)",
+    "name": "V + non (do it now). [Pattern: V + non]",
+    "pattern": "Dam non (Go (now))",
+    "note": ""
+  },
+  {
+    "id": "gr_066",
+    "category": "R18: Request",
+    "name": "V + tha: please. [Pattern: V + tha]",
+    "pattern": "Vangtha (Please come)",
+    "note": ""
+  },
+  {
+    "id": "gr_067",
+    "category": "R19: Advice",
+    "name": "V + tu: you should (no time limit). [Pattern: V + tu]",
+    "pattern": "Vangtu (You should come)",
+    "note": ""
+  },
+  {
+    "id": "gr_068",
+    "category": "R20: Prohibition",
+    "name": "V + ri: do not. [Pattern: V + ri]",
+    "pattern": "Damri (Do not go)",
+    "note": ""
+  },
+  {
+    "id": "gr_069",
+    "category": "R21: Polite imperative",
+    "name": "Insert ik before tha / non / ri: vang iktha, damikri. [Pattern: V + ik + tha]",
+    "pattern": "Vang iktha (Please come (polite))",
+    "note": ""
+  },
+  {
+    "id": "gr_070",
+    "category": "R22: Let us",
+    "name": "V + nang (inclusive). [Pattern: V + nang]",
+    "pattern": "Dam nang (Let us go)",
+    "note": ""
+  },
+  {
+    "id": "gr_071",
+    "category": "R23: Should / need / no need",
+    "name": "V + nangji = should / must; V + nangne = no need. [Pattern: V + nangji]",
+    "pattern": "Dam nangji (Should go)",
+    "note": ""
+  },
+  {
+    "id": "gr_072",
+    "category": "R24: Ability",
+    "name": "thek or un: can. Negative un-e: cannot.",
+    "pattern": "Ne rung un-e (I cannot lift it)",
+    "note": ""
+  },
+  {
+    "id": "gr_073",
+    "category": "R25: Plural",
+    "name": "-tum / atum for people and animals; -ahur for flocks; an / do'an for \"all\".",
+    "pattern": "chainong ahur (a flock of cows)",
+    "note": ""
+  },
+  {
+    "id": "gr_074",
+    "category": "R26: Classifiers",
+    "name": "Counting needs a classifier: nut/bang (people), jon (animals), pum (round), pak ",
+    "pattern": "voti pumthom (three eggs)",
+    "note": ""
+  },
+  {
+    "id": "gr_075",
+    "category": "R27: Numbers",
+    "name": "isi 1 (i-/e- before a classifier), hini 2 (ni), kethom 3 (thom), phli 4, pho 5, ",
+    "pattern": "mir puphli (four flowers)",
+    "note": ""
+  },
+  {
+    "id": "gr_076",
+    "category": "R28: Postpositions",
+    "name": "Place words follow the noun: athak (on), arlo (inside), arum (under), pen (by/wi",
+    "pattern": "hem arlo (inside the house)",
+    "note": ""
+  },
+  {
+    "id": "gr_077",
+    "category": "R29: -si",
+    "name": "-si after a noun: time, place, instrument or emphasis.",
+    "pattern": "Ne penapsi damji (I shall go tomorrow)",
+    "note": ""
+  },
+  {
+    "id": "gr_078",
+    "category": "R30: Dative / for",
+    "name": "aphan / phan marks the receiver or purpose: kiduk aphan rap nangji.",
+    "pattern": "Kiduk aphan rap nangji (One should help the poor)",
+    "note": ""
+  },
+  {
+    "id": "gr_079",
+    "category": "R31: Meat words",
+    "name": "animal + a'ok = meat; monosyllables fuse: bi'ok, phak'ok, vo'ok, lang'ok (fish).",
+    "pattern": "phak'ok (pork)",
+    "note": ""
+  },
+  {
+    "id": "gr_080",
+    "category": "R32: Predicate adjectives",
+    "name": "Noun + adjective with no \"to be\". ke-/ki- makes adjectives from verbs. chome = t",
+    "pattern": "La bi'ok chome (This goat meat is tasty)",
+    "note": ""
+  },
+  {
+    "id": "gr_081",
+    "category": "R33: Comparison",
+    "name": "-mu (more), -nai / -nei / -pik (most); pente / aphanta / mute = than.",
+    "pattern": "Sarthe pente Ram ajakong themu (Ram is stronger than Sarthe)",
+    "note": ""
+  },
+  {
+    "id": "gr_082",
+    "category": "R34: Time words",
+    "name": "Pini today, penap tomorrow, patumi yesterday: before the subject or verb. [Patte",
+    "pattern": "Patumi ne bojar dam (I went to the market yesterday)",
+    "note": ""
+  },
+  {
+    "id": "gr_083",
+    "category": "R35: Spoken particles lo / ke",
+    "name": "In everyday speech lo and ke appear as sentence particles (Komat lo nangli ke?).",
+    "pattern": "Nangli men kopi lo? (What is your name?)",
+    "note": ""
+  },
+  {
+    "id": "gr_084",
+    "category": "R36: Habit by reduplication",
+    "name": "Repeat the verb for \"often\".",
+    "pattern": "vangvang (often comes)",
+    "note": ""
+  },
+  {
+    "id": "gr_085",
+    "category": "R37: If",
+    "name": "V + -te: if.",
+    "pattern": "Alangli vanglote ne dampo (I shall go if he comes)",
+    "note": ""
+  },
+  {
+    "id": "gr_086",
+    "category": "R38: Greeting / thanks formulae",
+    "name": "Fixed phrases: Kardom (hello/welcome), Adap keme (good morning), Choro lo (thank",
+    "pattern": "Choro lo (Thank you)",
+    "note": ""
+  },
+  {
+    "id": "gr_087",
+    "category": "R39: Spelling",
+    "name": "Roman script; apostrophes and hyphens vary (cho'etlo, ke-ong). Tone is not writt",
+    "pattern": "",
+    "note": ""
+  },
+  {
+    "id": "gr_088",
+    "category": "R40: Variety",
+    "name": "This library uses only Hills (Hill) Karbi as described in the Tier-1 Standard sch",
+    "pattern": "",
+    "note": ""
+  },
+  {
+    "id": "gr_089",
+    "category": "MIL Case 1: Chun / Chari Klembang (Nominative / Subject Focus)",
+    "name": "Markers: -ke, -si, -le. Marks subject/topic specifier (definite determiner); zer",
+    "pattern": "Longkisi bangso asai keklem. / Sartheke akorte ave.",
+    "note": ""
+  },
+  {
+    "id": "gr_090",
+    "category": "MIL Case 2: Hormu Klembang (Accusative / Objective)",
+    "name": "Markers: -phan (SG), -aphan (PL/N). Marks direct object/recipient; singular pron",
+    "pattern": "Kiduk aphan rap nangji. / Sarsing aphan birta pitha.",
+    "note": ""
+  },
+  {
+    "id": "gr_091",
+    "category": "MIL Case 3: Risim Klembang (Instrumental)",
+    "name": "Markers: pen, pensi, pen ajok. Marks instrument/means ('by/with'); pen ajoksi ma",
+    "pattern": "Ne pini bus pensi Diphu kedam. / Nopak pensi chek kithu.",
+    "note": ""
+  },
+  {
+    "id": "gr_092",
+    "category": "MIL Case 4: Perap / Pijir Klembang (Dative)",
+    "name": "Markers: ha, phan, aphan, anat, an. Marks beneficiary/recipient or directional g",
+    "pattern": "Kareng aphan mir ipu pitha. / Ne pini ha Diphu an kedam.",
+    "note": ""
+  },
+  {
+    "id": "gr_093",
+    "category": "MIL Case 5: Thak / Chekak Klembang (Ablative)",
+    "name": "Markers: pen, pensi, penle, penke. Marks origin, separation, or 'from' a place/p",
+    "pattern": "Ne inglong pen thijok a'ok van. / Hem arlo pen vang serak non.",
+    "note": ""
+  },
+  {
+    "id": "gr_094",
+    "category": "MIL Case 6: Dimrai Klembang (Locative)",
+    "name": "Markers: -long (SG), -along (PL/N). Marks static location ('at/in/with'); singul",
+    "pattern": "Netum along ser do. / Nang nelong dovek nangji.",
+    "note": ""
+  },
+  {
+    "id": "gr_095",
+    "category": "MIL Case 7: Cherai / Chepho Klembang (Genitive / Possessive)",
+    "name": "Markers: a- (3SG/N), 0 (1SG/2SG). Marks possession: 3rd person/nouns take a- (De",
+    "pattern": "Lake Denial akitap lo. / Ne nangtum arong damji.",
+    "note": ""
+  },
+  {
+    "id": "gr_096",
+    "category": "MIL Case 8: Ason Klembang (Purposive)",
+    "name": "Markers: -phan, -aphan. Marks purpose ('for / in order to'), often after future ",
+    "pattern": "Phuding aphansi neke chonghong bom. / Vo kenepji aphansi pham ketot.",
+    "note": ""
+  },
+  {
+    "id": "gr_097",
+    "category": "MIL Case 9: Akrong Klembang (Path / Intrusive)",
+    "name": "Markers: pen, pensi, kengkeng, soding, anat. Marks path/route ('along / through ",
+    "pattern": "Ne tovar kengkengsi kedam. / Sika tovar soding kachirupon.",
+    "note": ""
+  },
+  {
+    "id": "gr_098",
+    "category": "MIL Case 10: Cheto Klembang (Associative / Comitative)",
+    "name": "Markers: along, pen, long. Marks accompaniment ('with / together with').",
+    "pattern": "Ne alangli pen vangpo. / Nang penap neri nangdun tha.",
+    "note": ""
+  },
+  {
+    "id": "gr_099",
+    "category": "MIL Case 11: Dimjong Klembang (Allative)",
+    "name": "Markers: -long, -along. Marks motion toward a person or place ('to / towards').",
+    "pattern": "Durmi arni ne nanglong dam. / Penap Diphu along Chief Minister vangji.",
+    "note": ""
+  },
+  {
+    "id": "gr_100",
+    "category": "MIL Case 12: Chekak Klembang (Dislocative)",
+    "name": "Markers: pen. Marks detachment/dislocation from a source or place.",
+    "pattern": "Tharve theni arong pen nangklobup.",
+    "note": ""
+  },
+  {
+    "id": "gr_101",
+    "category": "MIL Case 13: Taram / Hang Klembang (Vocative)",
+    "name": "Markers: ei, hei, o. Direct address particles placed before a name or kinship te",
+    "pattern": "O, arnam! Nephan dia tha. / O, jirpo! Dak vangve loma?",
+    "note": ""
+  },
+  {
+    "id": "gr_102",
+    "category": "MIL Grammar: Orthography: Restricted Letters",
+    "name": "Initial: no c, f, g, q, x, y, z | Final: no b, c, d, f, g, h, j, l, q, s, v, w, ",
+    "pattern": "phak (not fak), aphan (not afan), hi'i (not hi'ih), un'e (not un'eh), jang (not zang)",
+    "note": ""
+  },
+  {
+    "id": "gr_103",
+    "category": "MIL Grammar: Orthography: Apostrophe vs Hyphen",
+    "name": "( ' ) = glottal/vowel pause | ( - ) = compound words only — Use apostrophe for v",
+    "pattern": "hi'i, un'e; saisai-bururu, dangdang-hanghang; an (not aan)",
+    "note": ""
+  },
+  {
+    "id": "gr_104",
+    "category": "MIL Grammar: Vowel Harmony (Mek'rap chingri)",
+    "name": "Monosyllable + a'ok -> drops a- | Disyllable + a'ok -> keeps a'ok — Relative mar",
+    "pattern": "bi'ok, phak'ok, vo'ok vs. thijok a'ok, lang a'ok, vokak a'ok",
+    "note": ""
+  },
+  {
+    "id": "gr_105",
+    "category": "MIL Grammar: Vowel Assimilation (ke- ~ ki-)",
+    "name": "ke- + [i / u stem] -> ki- — Verbal noun prefix ke- assimilates to ki- before ste",
+    "pattern": "kiding, kikim, kili, kimi, kiri, kithi, kimung, kipu, kirung, kisung",
+    "note": ""
+  },
+  {
+    "id": "gr_106",
+    "category": "MIL Grammar: Classifier Assimilation (isi + clf)",
+    "name": "i+e=e, i+i=i, i+o=e, i+u=i — Numeral 'isi' (one) fuses with classifiers via stri",
+    "pattern": "esek (not isek), ethe, eve, ilin, isim, erong, eson (not ison), inut (not enut), ipum",
+    "note": ""
+  },
+  {
+    "id": "gr_107",
+    "category": "MIL Grammar: Pronoun & Kinship Assimilation",
+    "name": "e ~ i | o+a=e | o+u=u — 1PL pronouns alternate e~i; kinship compounds assimilate",
+    "pattern": "eli~ili, elitum~ilitum, etum~itum; posar~pesar, ponu~punu, sonu~sunu, sosu~susu",
+    "note": ""
+  },
+  {
+    "id": "gr_108",
+    "category": "MIL Grammar: Imperative Contraction",
+    "name": "V + non -> V'oi — Consonant assimilation contracts polite imperative 'non' to -'",
+    "pattern": "dam non -> dam'oi, van non -> vang'oi, klem non -> klem'oi, theng non -> theng'oi",
+    "note": ""
+  },
+  {
+    "id": "gr_109",
+    "category": "MIL Grammar: Coalescent Prefixing (Kachepharlo)",
+    "name": "ka- + ar- = kar- | ka- + ing- = kang- — Nominalizer ka- coalesces with ar- and i",
+    "pattern": "kardik, kardom, karjap, kanghon, kangjar, kangnim, kangton",
+    "note": ""
+  },
+  {
+    "id": "gr_110",
+    "category": "MIL Grammar: Agentive Coinage (Keseng)",
+    "name": "Verbal noun + abang -> [root]bang — Forms modern occupation/agent nouns by fusin",
+    "pattern": "chapbang (editor), chunbang (secretary), charlibang (student), klembang (worker), thanbang (teacher)",
+    "note": ""
+  },
+  {
+    "id": "gr_111",
+    "category": "MIL Grammar: Reflexive Prefix (Cherailamchu)",
+    "name": "che- (monosyllable) | cha-/chi- (disyllable) — Marks self-directed or reciprocal",
+    "pattern": "checho, cheklem, chepho; charjap, chikimo, chingjar",
+    "note": ""
+  },
+  {
+    "id": "gr_112",
+    "category": "MIL Grammar: Causative Prefix (Saitoi)",
+    "name": "pe- (monosyllable) | pa- (disyllable) — Turns a verb into a causative ('make/cau",
+    "pattern": "dam -> pedam, cho -> pecho; arjap -> parjap, chini -> pachini",
+    "note": ""
+  },
+  {
+    "id": "gr_113",
+    "category": "MIL Grammar: Past / Perfective (Chuhut / Ketang)",
+    "name": "-lo (past/realis) | -etlo (perfective/completed) — Marks past or fully completed",
+    "pattern": "dam lo (went), cho lo (ate), klem lo (did); dam etlo (gone), cho etlo (eaten)",
+    "note": ""
+  },
+  {
+    "id": "gr_114",
+    "category": "MIL Grammar: Future / Irrealis (Mohut)",
+    "name": "-ji (shall/will) | -po (near/sure future) — Marks future or irrealis mood.",
+    "pattern": "damji (shall/will go), dampo (will go)",
+    "note": ""
+  },
+  {
+    "id": "gr_115",
+    "category": "MIL Grammar: Imperative / Prohibitive",
+    "name": "-non (do!) | -ri (do not!) — Commands and negative prohibitions.",
+    "pattern": "damnon (go, do move), damri (do not go)",
+    "note": ""
+  },
+  {
+    "id": "gr_116",
+    "category": "MIL Grammar: Obligatory / Auxiliary",
+    "name": "-nangji (should), -nangpo (will have to) | -me (may), -un (can/able) — Modal suf",
+    "pattern": "dam nangji (should go), dam nangpo (will have to go), damme (may go), dam'un (can go)",
+    "note": ""
+  },
+  {
+    "id": "gr_117",
+    "category": "MIL Grammar: Plural & Comparison",
+    "name": "-tum/-atum (plural) | -mu (comparative), -nai (superlative) — Noun/pronoun plura",
+    "pattern": "netum (we), risomar atum (the youth); themu (bigger), thenai (biggest)",
+    "note": ""
+  },
+  {
+    "id": "gr_118",
+    "category": "MIL Grammar: Negative Suffixes (Kali Philamtak)",
+    "name": "-e (verb negation) | -no ('not good to / un-able') — Karbi has NO negative prefi",
+    "pattern": "bakbe (not distribute), pherere (not fear), thekthe (not know); arjuno, chono (uneatable), junno (undrinkable), langno",
+    "note": ""
+  },
+  {
+    "id": "gr_119",
+    "category": "MIL Grammar: Affix Types & Infixation",
+    "name": "Prefix, Infix, Suffix, Postfix, Circumfix — Full morphological toolkit including",
+    "pattern": "chom+ang+kan=chomangkan, hini+er+kep=nerkep, isi+er+kep=sirkep, ke+lang+me=kelangme, bi+hek+hak=bihek'hak",
+    "note": ""
+  },
+  {
+    "id": "gr_120",
+    "category": "MIL Grammar: Derivational Suffixes (Atiri Philamchu)",
+    "name": "-bang, -deng, -dong, -jir, -joi, -tom, -dang, -dung, -hang, -sen, -so, -ti — Pro",
+    "pattern": "thanbang (teacher), nudeng (umbrella), lunjir (song), monjir (breeze), kejoi (easy), thengtom (torch), mesen (fine), hemso (hut), ingti (salt)",
+    "note": ""
+  },
+  {
+    "id": "gr_121",
+    "category": "MIL Grammar: Compounding & Contraction",
+    "name": "N+N, N+Adj, N+V, V+V, Contraction — Productive compounding and syllable contract",
+    "pattern": "bonglang, kengphu, arlengkethe, arni kangsam, langsun, chojun, arnivang; chiklo->kloklang",
+    "note": ""
+  },
+  {
+    "id": "gr_122",
+    "category": "MIL Grammar: Conversational Fillers",
+    "name": "hu, em, e, um, oh, er, is, uh, hm, to — Natural non-lexical spoken Karbi fillers",
+    "pattern": "to (okay/well), um (yes/mm), oh, hu, hm",
+    "note": ""
+  }
+]

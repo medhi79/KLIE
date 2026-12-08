@@ -1,0 +1,47 @@
+{
+  "hin_Deva": {
+    "hello": "नमस्ते",
+    "how are you": "आप कैसे हैं?",
+    "i am fine": "मैं ठीक हूँ।",
+    "thank you": "धन्यवाद।",
+    "what is your name": "आपका नाम क्या है?",
+    "where are you going": "आप कहाँ जा रहे हैं?",
+    "i am going to market": "मैं बाज़ार जा रहा हूँ।",
+    "i ate rice yesterday": "मैंने कल चावल खाया।",
+    "did you remember me": "क्या आपको मैं याद हूँ?",
+    "good morning": "सुप्रभात।",
+    "good night": "शुभ रात्रि।",
+    "water": "पानी",
+    "rice": "चावल",
+    "book": "किताब",
+    "market": "बाज़ार",
+    "school": "स्कूल",
+    "home": "घर"
+  },
+  "ben_Beng": {
+    "hello": "নমস্কার",
+    "how are you": "আপনি কেমন আছেন?",
+    "i am fine": "আমি ভালো আছি।",
+    "thank you": "ধন্যবাদ।",
+    "what is your name": "আপনার নাম কী?",
+    "where are you going": "আপনি কোথায় যাচ্ছেন?",
+    "water": "জল",
+    "rice": "ভাত",
+    "book": "বই",
+    "market": "বাজার",
+    "school": "স্কুল",
+    "home": "বাড়ি"
+  },
+  "brx_Deva": {
+    "hello": "खुलुमबाय",
+    "how are you": "नों माबोरै दं?",
+    "i am fine": "आं मोजाङै दं।",
+    "thank you": "गोजोन्थों।",
+    "where are you going": "नों बबेयाव थांगासिनो दं?",
+    "water": "दै",
+    "rice": "माय",
+    "book": "बिजाब",
+    "market": "हाथाय",
+    "home": "न'"
+  }
+}
