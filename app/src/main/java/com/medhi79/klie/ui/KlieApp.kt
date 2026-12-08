@@ -55,16 +55,16 @@ fun KlieApp(dbHelper: KlieDatabaseHelper, onnxEngine: MiniMindOnnxEngine) {
             TopAppBar(
                 title = {
                     Column {
-                        Text("KLIE • Hills Karbi (mjw)", fontWeight = FontWeight.Bold)
+                        Text("KLIE", fontWeight = FontWeight.Bold)
                         Text(
-                            text = if (modelReady) "Offline INT8 + SQLite Active" else "Loading MiniMind-3V INT8...",
+                            text = if (modelReady) "Offline INT8 + SQLite Active" else "Loading Models...",
                             style = MaterialTheme.typography.labelSmall
                         )
                     }
                 },
                 actions = {
                     IconButton(onClick = { showFeedback = true }) {
-                        Icon(Icons.Default.Feedback, contentDescription = "Send Feedback")
+                        Icon(Icons.Default.Feedback, contentDescription = "Send Feedback via Email")
                     }
                 }
             )
@@ -94,32 +94,35 @@ fun KlieApp(dbHelper: KlieDatabaseHelper, onnxEngine: MiniMindOnnxEngine) {
         val (_, cnt) = remember { FeedbackExporter.buildFeedbackPayload(dbHelper, "") }
         AlertDialog(
             onDismissRequest = { showFeedback = false },
-            title = { Text("Send Feedback & Corrections") },
+            title = { Text("Send Feedback via Email") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Saved Verified Corrections: $cnt", fontWeight = FontWeight.Bold)
-                    Text("Share corrected Hills Karbi translations to improve future Beta updates.", style = MaterialTheme.typography.bodySmall)
-                    OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text("Optional feedback note") }, modifier = Modifier.fillMaxWidth())
+                    Text(
+                        "Your corrections file (.json) will be attached and addressed to klie.app.feedback@zohomail.in.",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        label = { Text("Optional feedback note") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             },
             confirmButton = {
-                Column {
-                    Button(
-                        onClick = { FeedbackExporter.shareCorrectionsFile(context, dbHelper, note); showFeedback = false },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Send .JSON File (Email / Chat)")
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedButton(
-                        onClick = { FeedbackExporter.submitViaGitHubIssue(context, dbHelper, note); showFeedback = false },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Submit Directly to GitHub Issues")
-                    }
+                Button(onClick = {
+                    FeedbackExporter.sendCorrectionsByEmail(context, dbHelper, note)
+                    showFeedback = false
+                }) {
+                    Icon(Icons.Default.Email, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Send via Email")
                 }
             },
-            dismissButton = { TextButton(onClick = { showFeedback = false }) { Text("Close") } }
+            dismissButton = {
+                TextButton(onClick = { showFeedback = false }) { Text("Cancel") }
+            }
         )
     }
 }
@@ -143,7 +146,7 @@ fun TranslateTab(dbHelper: KlieDatabaseHelper, onnxEngine: MiniMindOnnxEngine, o
             items(history) { item ->
                 Card(shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
-                        Text("${item.sourceLabel} •${item.latencyMs} ms", style = MaterialTheme.typography.labelSmall)
+                        Text("${item.sourceLabel} • ${item.latencyMs} ms", style = MaterialTheme.typography.labelSmall)
                         Text("EN: ${item.english}")
                         Text("MJW: ${item.karbi}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(6.dp))

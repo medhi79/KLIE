@@ -12,5 +12,6 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "KLIE-Karbi-LLBot"
+rootProject.name = "KLIE"
 include(":app")
+
