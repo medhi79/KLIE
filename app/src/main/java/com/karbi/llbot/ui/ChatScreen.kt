@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.karbi.llbot.model.AppTheme
 import com.karbi.llbot.model.ChatMessage
 import com.karbi.llbot.model.SideLanguage
+import com.karbi.llbot.modules.MiniMindDownloadState
 import com.karbi.llbot.modules.OnnxDownloadState
 import com.karbi.llbot.voice.VoiceDownloadState
 
@@ -54,6 +55,7 @@ import com.karbi.llbot.voice.VoiceDownloadState
 @Composable
 fun ChatScreen(viewModel: ChatViewModel) {
     val state by viewModel.uiState.collectAsState()
+    val miniMindState by viewModel.miniMindState.collectAsState()
     val onnxState by viewModel.onnxState.collectAsState()
     val paradeeState by viewModel.paradeeState.collectAsState()
     val indicTinyAsState by viewModel.indicTinyAsState.collectAsState()
@@ -67,6 +69,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var pendingPhotoUriStr by rememberSaveable { mutableStateOf<String?>(null) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showSideLangDialog by remember { mutableStateOf(false) }
+    var showRemoveMiniMindDialog by remember { mutableStateOf(false) }
     var showRemoveOnnxDialog by remember { mutableStateOf(false) }
     var showRemoveParadeeDialog by remember { mutableStateOf(false) }
     var showRemoveIndicTinyAsDialog by remember { mutableStateOf(false) }
@@ -103,9 +106,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
     ) { success ->
         val uriStr = pendingPhotoUriStr
         if (success && !uriStr.isNullOrBlank()) {
-            val name = Uri.parse(uriStr).lastPathSegment ?: "photo.jpg"
-            Toast.makeText(context, "Photo captured: $name", Toast.LENGTH_SHORT).show()
-            inputText = if (inputText.isBlank()) "[Photo: $name] " else "$inputText [Photo: $name]"
+            viewModel.scanImage(Uri.parse(uriStr))
         }
     }
 
@@ -135,8 +136,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         if (uri != null) {
-            val name = uri.lastPathSegment ?: "selected_image"
-            inputText = if (inputText.isBlank()) "[Image: $name] " else "$inputText [Image: $name]"
+            viewModel.scanImage(uri)
         }
     }
 
@@ -170,6 +170,23 @@ fun ChatScreen(viewModel: ChatViewModel) {
             },
             dismissButton = {
                 TextButton(onClick = { showRemoveParadeeDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+        if (showRemoveMiniMindDialog) {
+        AlertDialog(
+            onDismissRequest = { showRemoveMiniMindDialog = false },
+            title = { Text("Remove MiniMind-3V Model?") },
+            text = { Text("This will delete the MiniMind-3V INT8 Vision & Karbi neural model from your device.") },
+            confirmButton = {
+                TextButton(
+                    onClick = { viewModel.deleteMiniMindModel(); showRemoveMiniMindDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                ) { Text("Remove") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveMiniMindDialog = false }) { Text("Cancel") }
             }
         )
     }
@@ -248,6 +265,72 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             }
                         )
                     }
+                    HorizontalDivider(thickness = 0.5.dp)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Offline Multimodal AI (MiniMind-3V INT8 — Camera Scan + Karbi)",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    when (val ms = miniMindState) {
+                        is MiniMindDownloadState.NotDownloaded -> {
+                            Button(
+                                onClick = { viewModel.downloadMiniMindModel() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Download MiniMind-3V INT8 (Vision + Karbi)")
+                            }
+                        }
+                        is MiniMindDownloadState.Downloading -> {
+                            Text(
+                                "Downloading MiniMind-3V: ${ms.percent}% (${ms.downloadedMb} / ${ms.totalMb} MB)",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            LinearProgressIndicator(
+                                progress = { ms.percent / 100f },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                        is MiniMindDownloadState.Extracting -> {
+                            Text("Extracting MiniMind-3V ONNX...", style = MaterialTheme.typography.bodySmall)
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                        is MiniMindDownloadState.Ready -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    "MiniMind-3V Ready (Vision + Karbi Active)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(onClick = { showRemoveMiniMindDialog = true }) {
+                                    Text("Remove")
+                                }
+                            }
+                        }
+                        is MiniMindDownloadState.Error -> {
+                            Text(
+                                "MiniMind error: ${ms.message}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Button(
+                                onClick = { viewModel.downloadMiniMindModel() },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Retry MiniMind-3V Download")
+                            }
+                        }
+                    }
+                    Text(
+                        "MiniMind-V / MiniMind-3V • Apache 2.0 License",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     HorizontalDivider(thickness = 0.5.dp)
                     Spacer(Modifier.height(4.dp))
                     Text(

@@ -2,6 +2,9 @@ package com.karbi.llbot.ui
 
 import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.karbi.llbot.arbiter.Arbiter
@@ -13,6 +16,9 @@ import com.karbi.llbot.modules.GrammarComposerModule
 import com.karbi.llbot.modules.KlieTemplateModule
 import com.karbi.llbot.modules.ScenarioTutorModule
 import com.karbi.llbot.modules.IndicSidecarClient
+import com.karbi.llbot.modules.MiniMindDownloadState
+import com.karbi.llbot.modules.MiniMindModelManager
+import com.karbi.llbot.modules.MiniMindOnnxEngine
 import com.karbi.llbot.modules.OnnxDownloadState
 import com.karbi.llbot.modules.OnnxModelManager
 import com.karbi.llbot.modules.VerifiedDialogueModule
@@ -73,6 +79,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val onnxManager = OnnxModelManager(application)
     val onnxState: StateFlow<OnnxDownloadState> = onnxManager.state
     private val indicSidecar = IndicSidecarClient(application, repo, onnxManager)
+    private val miniMindManager = MiniMindModelManager(application)
+    val miniMindState: StateFlow<MiniMindDownloadState> = miniMindManager.state
+    private val miniMindEngine = MiniMindOnnxEngine(application)
 
     private val clauseConnectors = listOf(
         " and then " to " anke ", " therefore " to " lasi ",
@@ -203,6 +212,22 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 if (smartFrame != null) {
                     val smartReply = arbiter.decide(smartFrame, memory)
                     if (!smartReply.isFallback) reply = smartReply
+                }
+            }
+
+            if ((reply.isFallback || reply.trace.missingTier1Words.isNotEmpty()) && miniMindManager.isModelReady()) {
+                val neural = miniMindEngine.translateText(trimmed, englishToKarbi = (lang != InputLanguage.KARBI))
+                if (neural != null && neural.karbi.isNotBlank() && !neural.karbi.startsWith("[")) {
+                    reply = BotReply(
+                        karbiText = if (lang != InputLanguage.KARBI) neural.karbi else neural.english,
+                        englishGloss = if (lang != InputLanguage.KARBI) trimmed else neural.karbi,
+                        trace = ModuleTrace(
+                            winningModule = "MiniMind-3V INT8 (${String.format("%.1f", neural.tokensPerSec)} tok/s)",
+                            confidence = 0.82f,
+                            rulesApplied = listOf("MiniMind-3V Offline Neural Fallback"),
+                            rootsUsed = emptyList()
+                        )
+                    )
                 }
             }
 
@@ -378,8 +403,92 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         onnxManager.deleteModel()
     }
 
+    fun downloadMiniMindModel() {
+        viewModelScope.launch {
+            miniMindManager.downloadAndExtract()
+            miniMindEngine.reset()
+        }
+    }
+
+    fun deleteMiniMindModel() {
+        miniMindEngine.reset()
+        miniMindManager.deleteModel()
+    }
+
+    fun scanImage(imageUri: Uri) {
+        val label = imageUri.lastPathSegment ?: "photo"
+        val userMsg = ChatMessage(UUID.randomUUID().toString(), true, "Visual Scan ($label)", detectedTag = "IMAGE")
+        _uiState.update {
+            val updated = it.messages + userMsg
+            saveHistory(updated)
+            it.copy(messages = updated)
+        }
+
+        viewModelScope.launch {
+            if (!miniMindManager.isModelReady()) {
+                val promptMsg = ChatMessage(
+                    id = UUID.randomUUID().toString(),
+                    isUser = false,
+                    primaryText = "MiniMind-3V Vision model not downloaded yet.",
+                    secondaryText = "Tap the Translate icon in the top bar and select 'Download MiniMind-3V INT8 (Vision + Karbi)' to scan photos offline."
+                )
+                _uiState.update {
+                    val updated = it.messages + promptMsg
+                    saveHistory(updated)
+                    it.copy(messages = updated)
+                }
+                return@launch
+            }
+
+            val bmp = decodeSampledBitmap(imageUri, 512)
+            val result = if (bmp != null) miniMindEngine.describeAndTranslateImage(bmp) else null
+            val botMsg = if (result != null && result.karbi.isNotBlank() && !result.karbi.startsWith("[")) {
+                ChatMessage(
+                    id = UUID.randomUUID().toString(),
+                    isUser = false,
+                    primaryText = result.karbi,
+                    secondaryText = "Detected: ${result.english} • MiniMind-3V (${String.format("%.1f", result.tokensPerSec)} tok/s)",
+                    trace = ModuleTrace(
+                        winningModule = "MiniMind-3V Vision INT8",
+                        confidence = 0.85f,
+                        rulesApplied = listOf("256x256 Vision Encoder + Karbi LM"),
+                        rootsUsed = emptyList()
+                    )
+                )
+            } else {
+                ChatMessage(
+                    id = UUID.randomUUID().toString(),
+                    isUser = false,
+                    primaryText = "Unable to decode visual scan.",
+                    secondaryText = "Re-download MiniMind-3V INT8 in the Models menu to ensure vision_encoder_int8.onnx is present."
+                )
+            }
+            _uiState.update {
+                val updated = it.messages + botMsg
+                saveHistory(updated)
+                it.copy(messages = updated)
+            }
+            if (_uiState.value.voiceEnabled && result != null && result.karbi.isNotBlank()) {
+                voice.speakEnglish(result.karbi)
+            }
+        }
+    }
+
+    private fun decodeSampledBitmap(uri: Uri, reqSize: Int): Bitmap? = runCatching {
+        val resolver = getApplication<Application>().contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (bounds.outWidth / sample > reqSize * 2 || bounds.outHeight / sample > reqSize * 2) {
+            sample *= 2
+        }
+        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+    }.getOrNull()
+
     override fun onCleared() {
         super.onCleared()
+        miniMindEngine.close()
         voice.shutdown()
     }
 }
