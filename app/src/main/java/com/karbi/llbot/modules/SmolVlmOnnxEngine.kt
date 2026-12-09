@@ -129,23 +129,21 @@ class SmolVlmOnnxEngine(
         )
 
         val visionEmbeds: FloatArray = imgTensor.use { t ->
-            {
-                val maskTensor = buildPixelAttentionMaskTensor(ortEnv, vSess, imgSize, imgSize)
-                try {
-                    val vInputs = LinkedHashMap<String, OnnxTensor>().apply {
-                        put(imgInputName, t)
-                        if (maskTensor != null) {
-                            val mName = vSess.inputNames.firstOrNull { it.contains("attention_mask", ignoreCase = true) }
-                            if (mName != null) put(mName, maskTensor)
-                        }
+            val maskTensor = buildPixelAttentionMaskTensor(ortEnv, vSess, imgSize, imgSize)
+            try {
+                val vInputs = LinkedHashMap<String, OnnxTensor>().apply {
+                    put(imgInputName, t)
+                    if (maskTensor != null) {
+                        val mName = vSess.inputNames.firstOrNull { it.contains("attention_mask", ignoreCase = true) }
+                        if (mName != null) put(mName, maskTensor)
                     }
-                    vSess.run(vInputs).use { res ->
-                        val outVal = res.firstOrNull()?.value
-                        extractFlatFloats(outVal, imageSeqLen)
-                    }
-                } finally {
-                    maskTensor?.close()
                 }
+                vSess.run(vInputs).use { res ->
+                    val outVal = res.firstOrNull()?.value
+                    extractFlatFloats(outVal, imageSeqLen)
+                }
+            } finally {
+                maskTensor?.close()
             }
         }
 
