@@ -206,6 +206,28 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun sendMessage(input: String) {
+        val cleaned = text.trim()
+        if (cleaned.isEmpty()) return
+        val activePair = effectiveIndicPair()
+        if (activePair != null) {
+            val pairedPrompt = "[IndicTrans2 ${activePair.srcLang} -> ${activePair.tgtLang}] $cleaned"
+            val reply = translateOffline(pairedPrompt, InputLanguage.ENGLISH)
+            val karbiCompanion = if (activePair == IndicPairMode.AS_TO_EN_KARBI) {
+                val kReply = translateOffline(cleaned, InputLanguage.ENGLISH)
+                "
+Karbi (mjw_Latn): ${kReply.karbiText}"
+            } else {
+                ""
+            }
+            appendChatMessage(
+                ChatMessage(
+                    id = "msg_${System.currentTimeMillis()}_bot",
+                    isUser = false,
+                    primaryText = "${reply.karbiText}$karbiCompanion".trim()
+                )
+            )
+            return
+        }
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return
         val lang = detector.detect(trimmed)
@@ -263,6 +285,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+
+
+    private fun effectiveIndicPair(): IndicPairMode? {
+        val st = _uiState.value
+        return if (st.indicMultilingualEnabled) st.indicPairMode else null
+    }
 
     fun setIndicMultilingualEnabled(enabled: Boolean) {
         _uiState.update { it.copy(indicMultilingualEnabled = enabled) }

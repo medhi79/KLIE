@@ -122,7 +122,7 @@ class SmolVlmOnnxEngine(
         val imgTensor = OnnxTensor.createTensor(
             ortEnv,
             FloatBuffer.wrap(pixelValues),
-            longArrayOf(1L, 3L, imgSize.toLong(), imgSize.toLong())
+            longArrayOf(1L, 1L, 3L, imgSize.toLong(), imgSize.toLong())
         )
 
         val visionEmbeds: FloatArray = imgTensor.use { t ->
