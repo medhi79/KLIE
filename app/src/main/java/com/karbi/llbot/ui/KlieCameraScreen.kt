@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -42,6 +43,7 @@ fun KlieCameraScreen(
     onImageCaptured: (Uri, Boolean, String?) -> Unit
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -134,7 +136,7 @@ fun KlieCameraScreen(
                             runCatching {
                                 provider.unbindAll()
                                 cameraRef = provider.bindToLifecycle(
-                                    ctx as androidx.lifecycle.LifecycleOwner,
+                                    lifecycleOwner,
                                     selector,
                                     preview,
                                     imageCapture
@@ -157,7 +159,7 @@ fun KlieCameraScreen(
                         runCatching {
                             provider.unbindAll()
                             cameraRef = provider.bindToLifecycle(
-                                context as androidx.lifecycle.LifecycleOwner,
+                                lifecycleOwner,
                                 selector,
                                 preview,
                                 imageCapture
