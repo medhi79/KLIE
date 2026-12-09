@@ -233,54 +233,69 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun scanImage(imageUri: Uri, isObjectMode: Boolean) {
-        val fileLabel = imageUri.lastPathSegment ?: "photo"
-        val modeTag = if (isObjectMode) "Scan Object" else "Scan Text (OCR)"
-        val userMsg = ChatMessage(UUID.randomUUID().toString(), true, "$modeTag ($fileLabel)", detectedTag = "IMAGE")
-        _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
-
-        viewModelScope.launch {
-            val res: VisionScanResult = if (!isObjectMode) {
-                mlKitVision.scanTextOnly(imageUri)
-            } else {
-                val st = _uiState.value
-                when {
-                    smolVlmManager.isReady() -> smolVlmEngine.identifyObject(imageUri)
-                    st.hybridSmartEnglishEnabled && st.geminiApiKey.isNotBlank() ->
-                        geminiVision.identifyObject(imageUri, st.geminiApiKey)
-                    else -> VisionScanResult.Failure(
-                        "SmolVLM-256M (~182 MB) is not downloaded yet. Open Menu (≡) → Languages, Models & Voices to download it for offline Object Scan, or enable Hybrid Smart English."
-                    )
-                }
+    private fun persistChatImage(uri: Uri): String? {
+        return runCatching {
+            val dir = File(appContext.filesDir, "chat_images").apply { mkdirs() }
+            val out = File(dir, "klie_img_${System.currentTimeMillis()}.jpg")
+            appContext.contentResolver.openInputStream(uri)?.use { inp ->
+                out.outputStream().use { outp -> inp.copyTo(outp) }
             }
+            if (out.exists() && out.length() > 0L) out.absolutePath else null
+        }.getOrNull()
+    }
 
-            when (res) {
-                is VisionScanResult.Failure -> {
-                    val errMsg = ChatMessage(UUID.randomUUID().toString(), false, "Unable to scan image.", res.reason)
-                    _uiState.update { val u = it.messages + errMsg; saveHistory(u); it.copy(messages = u) }
+    fun scanImage(imageUri: Uri, isObjectMode: Boolean = false, customPrompt: String? = null) {
+        viewModelScope.launch {
+            val savedPath = persistChatImage(imageUri)
+            val displayUri = savedPath?.let { android.net.Uri.fromFile(File(it)) } ?: imageUri
+            val label = if (isObjectMode) {
+                if (!customPrompt.isNullOrBlank()) "Scan Object • ${customPrompt.trim()}" else "Scan Object"
+            } else {
+                "Scan Text (OCR)"
+            }
+            appendMessage(
+                ChatMessage(
+                    id = "msg_${System.currentTimeMillis()}_u",
+                    isUser = true,
+                    primaryText = label,
+                    imagePath = savedPath
+                )
+            )
+            val result = if (isObjectMode) {
+                smolVlmEngine.analyzeImage(displayUri, customPrompt)
+            } else {
+                ocrScanner.recognizeText(displayUri)
+            }
+            when (result) {
+                is com.karbi.llbot.modules.VisionScanResult.Success -> {
+                    val vlmText = result.detectedEnglish.trim()
+                    val karbiResult = translateTextInternal(vlmText)
+                    appendMessage(
+                        ChatMessage(
+                            id = "msg_${System.currentTimeMillis()}_b",
+                            isUser = false,
+                            primaryText = karbiResult.primaryText,
+                            secondaryText = "$vlmText (${result.detail})",
+                            detectedTag = karbiResult.detectedTag,
+                            trace = karbiResult.trace,
+                            sideLangLabel = karbiResult.sideLangLabel,
+                            sideTranslation = karbiResult.sideTranslation,
+                            disclaimer = karbiResult.disclaimer
+                        )
+                    )
+                    if (_uiState.value.voiceEnabled) {
+                        speakText(karbiResult.primaryText)
+                    }
                 }
-                is VisionScanResult.Success -> {
-                    val (reply, disclaimer) = resolveKarbiTranslation(res.detectedEnglish, InputLanguage.ENGLISH)
-                    val activeSide = _uiState.value.sideLanguage
-                    val sideOut = if (activeSide != SideLanguage.OFF) {
-                        indicSidecar.translate(res.detectedEnglish, activeSide, _uiState.value.indicTransUrl, _uiState.value.sideOfflineOnly)
-                    } else null
-                    val scanTrace = reply.trace.copy(
-                        winningModule = "${res.scanType} → ${reply.trace.winningModule}",
-                        rulesApplied = listOf(res.detail) + reply.trace.rulesApplied
+                is com.karbi.llbot.modules.VisionScanResult.Failure -> {
+                    appendMessage(
+                        ChatMessage(
+                            id = "msg_${System.currentTimeMillis()}_err",
+                            isUser = false,
+                            primaryText = "Unable to scan image.",
+                            secondaryText = result.reason
+                        )
                     )
-                    val botMsg = ChatMessage(
-                        id = UUID.randomUUID().toString(),
-                        isUser = false,
-                        primaryText = reply.karbiText,
-                        secondaryText = "${res.detectedEnglish} (${res.detail})",
-                        trace = scanTrace,
-                        sideLangLabel = if (sideOut != null) activeSide.label else null,
-                        sideTranslation = sideOut,
-                        disclaimer = disclaimer
-                    )
-                    _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
-                    if (_uiState.value.voiceEnabled) speakKarbi(reply.karbiText)
                 }
             }
         }
