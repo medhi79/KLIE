@@ -141,5 +141,6 @@ data class ChatMessage(
     val detectedTag: String? = null,
     val trace: ModuleTrace? = null,
     val sideLangLabel: String? = null,
-    val sideTranslation: String? = null
+    val sideTranslation: String? = null,
+    val disclaimer: String? = null
 )

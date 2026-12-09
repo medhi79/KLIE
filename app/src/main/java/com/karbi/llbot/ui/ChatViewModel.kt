@@ -2,8 +2,6 @@ package com.karbi.llbot.ui
 
 import android.app.Application
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,11 +28,13 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.util.Locale
 import java.util.UUID
 
 data class ChatUiState(
     val messages: List<ChatMessage> = emptyList(),
     val savedCorrections: List<UserCorrection> = emptyList(),
+    val sleepReport: SleepConsolidationReport = SleepConsolidationReport(),
     val languageMode: LanguageMode = LanguageMode.AUTO,
     val voiceEnabled: Boolean = false,
     val karbiSpeechSpeed: Float = 0.95f,
@@ -55,6 +55,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("karbi_llbot_prefs", Context.MODE_PRIVATE)
     private val repo = KarbiRepository(application)
     private val correctionStore = UserCorrectionStore(application)
+    private val sleepConsolidator = SleepConsolidator(application)
+    private val grammarFallback = EnglishKarbiGrammarEngine()
+    private val mlKitVision = MlKitVisionHelper(application)
+
     private val detector = InputLanguageDetector(repo)
     private val offlineParser = EnglishAnalyzer(repo)
     private val hybridParser = HybridLlmFrameParser()
@@ -77,9 +81,10 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val onnxManager = OnnxModelManager(application)
     val onnxState: StateFlow<OnnxDownloadState> = onnxManager.state
     private val indicSidecar = IndicSidecarClient(application, repo, onnxManager)
-    private val miniMindManager = MiniMindModelManager(application)
-    val miniMindState: StateFlow<MiniMindDownloadState> = miniMindManager.state
-    private val miniMindEngine = MiniMindOnnxEngine(application)
+
+    private val frozenEnglishSet: Set<String> by lazy {
+        repo.tier1Lexicon.map { it.english.trim().lowercase(Locale.ROOT) }.toSet()
+    }
 
     private val clauseConnectors = listOf(
         " and then " to " anke ", " therefore " to " lasi ",
@@ -91,6 +96,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         ChatUiState(
             messages = loadSavedHistory(),
             savedCorrections = correctionStore.loadAll(),
+            sleepReport = sleepConsolidator.getReport(),
             languageMode = LanguageMode.AUTO,
             isDarkMode = prefs.getBoolean("dark_mode", false),
             appTheme = runCatching {
@@ -123,62 +129,64 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         id = "welcome",
         isUser = false,
         primaryText = "Kárdom! Neli KLIE.",
-        secondaryText = "Loaded ${repo.tier1Lexicon.size} Tier-1 words, ${repo.verifiedSentences.size} verified sentences & ${repo.klieTemplates.size} KLIE templates. Type, speak, or tap Camera to translate."
+        secondaryText = "Loaded ${repo.tier1Lexicon.size} Tier-1 words, ${repo.verifiedSentences.size} verified sentences & ${repo.klieTemplates.size} templates. Type, speak, or tap Camera for offline OCR/object translation."
     )
 
-    private fun loadSavedHistory(): List<ChatMessage> {
-        val raw = prefs.getString("chat_history", null) ?: return listOf(welcomeMessage())
-        return runCatching {
-            val arr = JSONArray(raw)
-            if (arr.length() == 0) return listOf(welcomeMessage())
-            buildList {
-                for (i in 0 until arr.length()) {
-                    val o = arr.getJSONObject(i)
-                    val trace = o.optJSONObject("trace")?.let { t ->
-                        fun toList(k: String): List<String> =
-                            t.optJSONArray(k)?.let { a -> List(a.length()) { idx -> a.getString(idx) } } ?: emptyList()
-                        ModuleTrace(
-                            winningModule = t.optString("winningModule", ""),
-                            confidence = t.optDouble("confidence", 0.0).toFloat(),
-                            rulesApplied = toList("rulesApplied"),
-                            rootsUsed = toList("rootsUsed"),
-                            missingTier1Words = toList("missingTier1Words")
-                        )
-                    }
-                    add(
-                        ChatMessage(
-                            id = o.optString("id", UUID.randomUUID().toString()),
-                            isUser = o.optBoolean("isUser", false),
-                            primaryText = o.optString("primaryText", ""),
-                            secondaryText = if (o.isNull("secondaryText")) null else o.optString("secondaryText"),
-                            detectedTag = if (o.isNull("detectedTag")) null else o.optString("detectedTag"),
-                            trace = trace,
-                            sideLangLabel = if (o.isNull("sideLangLabel")) null else o.optString("sideLangLabel"),
-                            sideTranslation = if (o.isNull("sideTranslation")) null else o.optString("sideTranslation")
-                        )
-                    )
-                }
-            }
-        }.getOrElse { listOf(welcomeMessage()) }
+    private fun lookupLexiconWord(englishWord: String): String? {
+        val clean = englishWord.trim().lowercase(Locale.ROOT)
+        if (clean.isEmpty()) return null
+        return repo.findTier1ByEnglish(clean)?.karbi ?: sleepConsolidator.lookupWord(clean)
     }
 
-    private fun saveHistory(messages: List<ChatMessage>) {
-        val arr = JSONArray()
-        for (m in messages.takeLast(120)) {
-            arr.put(JSONObject().apply {
-                put("id", m.id); put("isUser", m.isUser); put("primaryText", m.primaryText)
-                put("secondaryText", m.secondaryText); put("detectedTag", m.detectedTag)
-                put("sideLangLabel", m.sideLangLabel); put("sideTranslation", m.sideTranslation)
-                m.trace?.let { t ->
-                    put("trace", JSONObject().apply {
-                        put("winningModule", t.winningModule); put("confidence", t.confidence.toDouble())
-                        put("rulesApplied", JSONArray(t.rulesApplied)); put("rootsUsed", JSONArray(t.rootsUsed))
-                        put("missingTier1Words", JSONArray(t.missingTier1Words))
-                    })
-                }
-            })
+    private suspend fun resolveKarbiTranslation(trimmed: String, lang: InputLanguage): Pair<BotReply, String?> {
+        // Stage 0: Exact local user fix (Wake Memory)
+        correctionStore.findOverride(trimmed)?.let { fix ->
+            return BotReply(
+                karbiText = fix.correctedKarbi,
+                englishGloss = fix.sourceText,
+                trace = ModuleTrace("User Verified Fix", 1.0f, listOf("Stage 0 Local Override (user_corrections.json)"), emptyList())
+            ) to null
         }
-        prefs.edit().putString("chat_history", arr.toString()).apply()
+
+        // Stage 1A: SLEEP Consolidated Slot Template (Generalised from User Fixes)
+        if (lang != InputLanguage.KARBI) {
+            sleepConsolidator.matchTemplate(trimmed) { lookupLexiconWord(it) }?.let { (karbiOut, tpl) ->
+                return BotReply(
+                    karbiText = karbiOut,
+                    englishGloss = trimmed,
+                    trace = ModuleTrace(
+                        "SLEEP Consolidated Memory",
+                        0.92f,
+                        listOf("Induced Pattern (${tpl.enPattern})", "Frozen Tier-1 Base Intact"),
+                        emptyList()
+                    )
+                ) to null
+            }
+        }
+
+        // Stage 1B: Deterministic Frozen Core (Verified Sentences, KLIE Templates, Grammar Composer)
+        var reply = translateOffline(trimmed, lang)
+        var disclaimer: String? = null
+
+        // Stage 2A: Optional Gemini Hybrid English Parse
+        val st = _uiState.value
+        if (st.hybridSmartEnglishEnabled && st.geminiApiKey.isNotBlank() &&
+            lang != InputLanguage.KARBI && (reply.isFallback || reply.trace.missingTier1Words.isNotEmpty())
+        ) {
+            hybridParser.parseToMeaningFrame(trimmed, st.geminiApiKey)?.let { frame ->
+                val smartReply = arbiter.decide(frame, memory)
+                if (!smartReply.isFallback) reply = smartReply
+            }
+        }
+
+        // Stage 2B: Last-Option Pipeline (English-Grammar-First -> Karbi SOV Grammar)
+        if (lang != InputLanguage.KARBI && (reply.isFallback || reply.trace.missingTier1Words.isNotEmpty())) {
+            grammarFallback.translate(trimmed) { lookupLexiconWord(it) }?.let { fb ->
+                reply = fb.reply
+                disclaimer = fb.disclaimer
+            }
+        }
+        return reply to disclaimer
     }
 
     fun sendMessage(input: String) {
@@ -189,38 +197,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
 
         viewModelScope.launch {
-            val savedFix = correctionStore.findOverride(trimmed)
-            var reply = if (savedFix != null) {
-                BotReply(
-                    karbiText = savedFix.correctedKarbi,
-                    englishGloss = savedFix.sourceText,
-                    trace = ModuleTrace("User Verified Fix", 1.0f, listOf("Saved Local Override (user_corrections.json)"), emptyList())
-                )
-            } else {
-                translateOffline(trimmed, lang)
-            }
-
-            val st = _uiState.value
-            if (savedFix == null && st.hybridSmartEnglishEnabled && st.geminiApiKey.isNotBlank() &&
-                lang != InputLanguage.KARBI && (reply.isFallback || reply.trace.missingTier1Words.isNotEmpty())
-            ) {
-                hybridParser.parseToMeaningFrame(trimmed, st.geminiApiKey)?.let { frame ->
-                    val smartReply = arbiter.decide(frame, memory)
-                    if (!smartReply.isFallback) reply = smartReply
-                }
-            }
-
-            if (savedFix == null && (reply.isFallback || reply.trace.missingTier1Words.isNotEmpty()) && miniMindManager.isModelReady()) {
-                val neural = miniMindEngine.translateText(trimmed, englishToKarbi = (lang != InputLanguage.KARBI))
-                if (neural != null && neural.karbi.isNotBlank() && !neural.karbi.startsWith("[")) {
-                    val tps = String.format(java.util.Locale.US, "%.1f", neural.tokensPerSec)
-                    reply = BotReply(
-                        karbiText = if (lang != InputLanguage.KARBI) neural.karbi else neural.english,
-                        englishGloss = if (lang != InputLanguage.KARBI) trimmed else neural.karbi,
-                        trace = ModuleTrace("MiniMind-3V INT8 ($tps tok/s)", 0.82f, listOf("MiniMind-3V Offline Neural Fallback"), emptyList())
-                    )
-                }
-            }
+            val (reply, disclaimer) = resolveKarbiTranslation(trimmed, lang)
 
             if (reply.isFallback || reply.trace.missingTier1Words.isNotEmpty()) {
                 gapLogger.logGap(trimmed, reply.trace.missingTier1Words, reply.trace.rulesApplied.joinToString(", "))
@@ -243,15 +220,55 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 secondaryText = secondary,
                 trace = reply.trace,
                 sideLangLabel = if (sideOut != null) activeSide.label else null,
-                sideTranslation = sideOut
+                sideTranslation = sideOut,
+                disclaimer = disclaimer
             )
             _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
             if (_uiState.value.voiceEnabled) speakMessage(botMsg)
         }
     }
 
+    fun scanImage(imageUri: Uri) {
+        val label = imageUri.lastPathSegment ?: "photo"
+        val userMsg = ChatMessage(UUID.randomUUID().toString(), true, "Visual Scan ($label)", detectedTag = "IMAGE")
+        _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
+
+        viewModelScope.launch {
+            when (val res = mlKitVision.analyzeImage(imageUri)) {
+                is MlKitScanResult.Failure -> {
+                    val errMsg = ChatMessage(UUID.randomUUID().toString(), false, "Unable to read image.", res.reason)
+                    _uiState.update { val u = it.messages + errMsg; saveHistory(u); it.copy(messages = u) }
+                }
+                is MlKitScanResult.Success -> {
+                    val (reply, disclaimer) = resolveKarbiTranslation(res.detectedEnglish, InputLanguage.ENGLISH)
+                    val activeSide = _uiState.value.sideLanguage
+                    val sideOut = if (activeSide != SideLanguage.OFF) {
+                        indicSidecar.translate(res.detectedEnglish, activeSide, _uiState.value.indicTransUrl, _uiState.value.sideOfflineOnly)
+                    } else null
+                    val scanTrace = reply.trace.copy(
+                        winningModule = "${res.scanType} → ${reply.trace.winningModule}",
+                        rulesApplied = listOf(res.detail) + reply.trace.rulesApplied
+                    )
+                    val botMsg = ChatMessage(
+                        id = UUID.randomUUID().toString(),
+                        isUser = false,
+                        primaryText = reply.karbiText,
+                        secondaryText = "${res.detectedEnglish} (${res.detail})",
+                        trace = scanTrace,
+                        sideLangLabel = if (sideOut != null) activeSide.label else null,
+                        sideTranslation = sideOut,
+                        disclaimer = disclaimer
+                    )
+                    _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
+                    if (_uiState.value.voiceEnabled) speakKarbi(reply.karbiText)
+                }
+            }
+        }
+    }
+
     fun saveUserFix(messageId: String?, sourceText: String, correctedKarbi: String, originalKarbi: String) {
         val updatedFixes = correctionStore.saveCorrection(sourceText, correctedKarbi, originalKarbi)
+        val report = sleepConsolidator.consolidate(updatedFixes, frozenEnglishSet)
         _uiState.update { state ->
             val updatedMsgs = if (messageId != null) {
                 state.messages.map { msg ->
@@ -259,21 +276,48 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         msg.copy(
                             primaryText = correctedKarbi.trim(),
                             secondaryText = sourceText.trim(),
-                            trace = ModuleTrace("User Verified Fix", 1.0f, listOf("Saved Local Override (user_corrections.json)"), emptyList())
+                            disclaimer = null,
+                            trace = ModuleTrace("User Verified Fix", 1.0f, listOf("Stage 0 Local Override (user_corrections.json)"), emptyList())
                         )
                     } else msg
                 }
             } else state.messages
             saveHistory(updatedMsgs)
-            state.copy(messages = updatedMsgs, savedCorrections = updatedFixes)
+            state.copy(messages = updatedMsgs, savedCorrections = updatedFixes, sleepReport = report)
         }
     }
 
     fun deleteUserFix(sourceText: String) {
-        _uiState.update { it.copy(savedCorrections = correctionStore.deleteCorrection(sourceText)) }
+        val updatedFixes = correctionStore.deleteCorrection(sourceText)
+        val report = sleepConsolidator.consolidate(updatedFixes, frozenEnglishSet)
+        _uiState.update { it.copy(savedCorrections = updatedFixes, sleepReport = report) }
+    }
+
+    fun runSleepConsolidation(): SleepConsolidationReport {
+        val report = sleepConsolidator.consolidate(correctionStore.loadAll(), frozenEnglishSet)
+        _uiState.update { it.copy(sleepReport = report) }
+        return report
     }
 
     fun exportCorrectionsFile(note: String = ""): File = correctionStore.exportJsonFile(note)
+
+    fun exportCorrectionsToUri(uri: Uri): Boolean = runCatching {
+        val json = correctionStore.toJsonString("Direct device backup from KLIE")
+        getApplication<Application>().contentResolver.openOutputStream(uri)?.use { out ->
+            out.write(json.toByteArray(Charsets.UTF_8))
+        } != null
+    }.getOrDefault(false)
+
+    fun importCorrectionsFromUri(uri: Uri): Int = runCatching {
+        val raw = getApplication<Application>().contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: return 0
+        val count = correctionStore.importFromJsonString(raw)
+        if (count > 0) {
+            val all = correctionStore.loadAll()
+            val report = sleepConsolidator.consolidate(all, frozenEnglishSet)
+            _uiState.update { it.copy(savedCorrections = all, sleepReport = report) }
+        }
+        count
+    }.getOrDefault(0)
 
     fun speakEnglishNative(text: String) { if (text.isNotBlank()) englishTts.speak(text) }
     fun speakKarbi(text: String) { if (text.isNotBlank()) voice.speakEnglish(text) }
@@ -287,7 +331,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             msg.detectedTag != InputLanguage.KARBI.name
         } else {
             _uiState.value.languageMode == LanguageMode.ENGLISH_PROMPT ||
-                text.startsWith("Unable to") || text.startsWith("MiniMind-3V") || text.startsWith("Visual Scan")
+                text.startsWith("Unable to") || text.startsWith("Visual Scan")
         }
         if (isEnglish) speakEnglishNative(text) else speakKarbi(text)
     }
@@ -323,7 +367,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         "KLIE Multi-Clause",
                         minOf(r1.trace.confidence, r2.trace.confidence),
                         (r1.trace.rulesApplied + "Connector (${kaConn.trim()})" + r2.trace.rulesApplied).distinct(),
-                        (r1.trace.rootsUsed + r2.trace.rootsUsed).distinct()
+                        (r1.trace.rootsUsed + r2.trace.rootsUsed).distinct(),
+                        (r1.trace.missingTier1Words + r2.trace.missingTier1Words).distinct()
                     )
                 )
             }
@@ -371,56 +416,67 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteIndicTinyAsVoice() { voice.unloadIndicTinyAs(); voiceManager.deleteIndicTinyAs() }
     fun downloadOnnxModel() { viewModelScope.launch { onnxManager.downloadAndExtract(); indicSidecar.resetOnnxEngine() } }
     fun deleteOnnxModel() { indicSidecar.resetOnnxEngine(); onnxManager.deleteModel() }
-    fun downloadMiniMindModel() { viewModelScope.launch { miniMindManager.downloadAndExtract(); miniMindEngine.reset() } }
-    fun deleteMiniMindModel() { miniMindEngine.reset(); miniMindManager.deleteModel() }
 
-    fun scanImage(imageUri: Uri) {
-        val label = imageUri.lastPathSegment ?: "photo"
-        val userMsg = ChatMessage(UUID.randomUUID().toString(), true, "Visual Scan ($label)", detectedTag = "IMAGE")
-        _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
-
-        viewModelScope.launch {
-            if (!miniMindManager.isModelReady()) {
-                val msg = ChatMessage(
-                    UUID.randomUUID().toString(), false,
-                    "MiniMind-3V Vision model not downloaded yet.",
-                    "Open Menu (≡) → Languages, Models & Voices → Download MiniMind-3V INT8."
-                )
-                _uiState.update { val u = it.messages + msg; saveHistory(u); it.copy(messages = u) }
-                return@launch
-            }
-            val bmp = decodeSampledBitmap(imageUri, 512)
-            val outcome = if (bmp != null) miniMindEngine.describeAndTranslateImage(bmp)
-                else VisionScanOutcome.Failure("Could not decode image file from camera/gallery.")
-            val botMsg = when (outcome) {
-                is VisionScanOutcome.Success -> {
-                    val res = outcome.result
-                    val tps = String.format(java.util.Locale.US, "%.1f", res.tokensPerSec)
-                    ChatMessage(
-                        UUID.randomUUID().toString(), false, res.karbi,
-                        "Detected: ${res.english} • MiniMind-3V ($tps tok/s)",
-                        trace = ModuleTrace("MiniMind-3V Vision INT8", 0.85f, listOf("Offline Vision Encoder + Karbi LM"), emptyList())
+    private fun loadSavedHistory(): List<ChatMessage> {
+        val raw = prefs.getString("chat_history", null) ?: return listOf(welcomeMessage())
+        return runCatching {
+            val arr = JSONArray(raw)
+            if (arr.length() == 0) return listOf(welcomeMessage())
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val trace = o.optJSONObject("trace")?.let { t ->
+                        fun toList(k: String): List<String> =
+                            t.optJSONArray(k)?.let { a -> List(a.length()) { idx -> a.getString(idx) } } ?: emptyList()
+                        ModuleTrace(
+                            winningModule = t.optString("winningModule", ""),
+                            confidence = t.optDouble("confidence", 0.0).toFloat(),
+                            rulesApplied = toList("rulesApplied"),
+                            rootsUsed = toList("rootsUsed"),
+                            missingTier1Words = toList("missingTier1Words")
+                        )
+                    }
+                    add(
+                        ChatMessage(
+                            id = o.optString("id", UUID.randomUUID().toString()),
+                            isUser = o.optBoolean("isUser", false),
+                            primaryText = o.optString("primaryText", ""),
+                            secondaryText = if (o.isNull("secondaryText")) null else o.optString("secondaryText"),
+                            detectedTag = if (o.isNull("detectedTag")) null else o.optString("detectedTag"),
+                            trace = trace,
+                            sideLangLabel = if (o.isNull("sideLangLabel")) null else o.optString("sideLangLabel"),
+                            sideTranslation = if (o.isNull("sideTranslation")) null else o.optString("sideTranslation"),
+                            disclaimer = if (o.isNull("disclaimer")) null else o.optString("disclaimer")
+                        )
                     )
                 }
-                is VisionScanOutcome.Failure -> ChatMessage(UUID.randomUUID().toString(), false, "Unable to decode visual scan.", outcome.reason)
             }
-            _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
-            if (_uiState.value.voiceEnabled && outcome is VisionScanOutcome.Success) speakKarbi(outcome.result.karbi)
-        }
+        }.getOrElse { listOf(welcomeMessage()) }
     }
 
-    private fun decodeSampledBitmap(uri: Uri, reqSize: Int): Bitmap? = runCatching {
-        val resolver = getApplication<Application>().contentResolver
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        var sample = 1
-        while (bounds.outWidth / sample > reqSize * 2 || bounds.outHeight / sample > reqSize * 2) sample *= 2
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) }
-    }.getOrNull()
+    private fun saveHistory(messages: List<ChatMessage>) {
+        val arr = JSONArray()
+        for (m in messages.takeLast(120)) {
+            arr.put(JSONObject().apply {
+                put("id", m.id); put("isUser", m.isUser); put("primaryText", m.primaryText)
+                put("secondaryText", m.secondaryText); put("detectedTag", m.detectedTag)
+                put("sideLangLabel", m.sideLangLabel); put("sideTranslation", m.sideTranslation)
+                put("disclaimer", m.disclaimer)
+                m.trace?.let { t ->
+                    put("trace", JSONObject().apply {
+                        put("winningModule", t.winningModule); put("confidence", t.confidence.toDouble())
+                        put("rulesApplied", JSONArray(t.rulesApplied)); put("rootsUsed", JSONArray(t.rootsUsed))
+                        put("missingTier1Words", JSONArray(t.missingTier1Words))
+                    })
+                }
+            })
+        }
+        prefs.edit().putString("chat_history", arr.toString()).apply()
+    }
 
     override fun onCleared() {
         super.onCleared()
-        miniMindEngine.close()
+        mlKitVision.close()
         englishTts.shutdown()
         voice.shutdown()
     }

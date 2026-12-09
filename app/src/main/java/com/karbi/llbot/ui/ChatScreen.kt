@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,9 +25,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.karbi.llbot.model.ChatMessage
@@ -38,7 +43,6 @@ import java.io.File
 fun ChatScreen(viewModel: ChatViewModel) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
-    val miniMindState by viewModel.miniMindState.collectAsState()
     val onnxState by viewModel.onnxState.collectAsState()
     val paradeeState by viewModel.paradeeState.collectAsState()
     val indicTinyAsState by viewModel.indicTinyAsState.collectAsState()
@@ -61,7 +65,12 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var pendingPhotoUriStr by rememberSaveable { mutableStateOf<String?>(null) }
 
     val listState = rememberLazyListState()
-    val quickChips = listOf("I ate rice yesterday.", "Did you remember me?", "Is there school tomorrow", "Where do we eat lunch now.")
+    val quickChips = listOf(
+        "I will download the file.",
+        "I am going to Hamren",
+        "I ate rice yesterday.",
+        "Did you remember me?"
+    )
     val barColor = MaterialTheme.colorScheme.surface
 
     LaunchedEffect(state.messages.size) {
@@ -98,6 +107,28 @@ fun ChatScreen(viewModel: ChatViewModel) {
         if (uri != null) viewModel.scanImage(uri)
     }
 
+    val exportJsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val ok = viewModel.exportCorrectionsToUri(uri)
+            Toast.makeText(
+                context,
+                if (ok) "Saved corrections JSON to device" else "Failed to export JSON",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    val importJsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val count = viewModel.importCorrectionsFromUri(uri)
+            Toast.makeText(
+                context,
+                if (count > 0) "Imported $count corrections & updated SLEEP memory" else "No valid corrections found in file",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     if (showFixDialog) {
         FixTranslationDialog(
             initialSource = editSource,
@@ -105,7 +136,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
             onDismiss = { showFixDialog = false },
             onSaveLocal = { src, karbi ->
                 viewModel.saveUserFix(editingMsgId, src, karbi, editOriginal)
-                Toast.makeText(context, "Saved fix locally", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Saved fix & consolidated SLEEP memory", Toast.LENGTH_SHORT).show()
                 showFixDialog = false
             },
             onSaveAndEmail = { src, karbi ->
@@ -121,12 +152,23 @@ fun ChatScreen(viewModel: ChatViewModel) {
     if (showFeedbackDialog) {
         SavedFixesDialog(
             corrections = state.savedCorrections,
+            sleepReport = state.sleepReport,
             onDismiss = { showFeedbackDialog = false },
             onEditFix = { fix ->
                 editingMsgId = null; editSource = fix.sourceText; editKarbi = fix.correctedKarbi; editOriginal = fix.originalKarbi
                 showFeedbackDialog = false; showFixDialog = true
             },
             onDeleteFix = { viewModel.deleteUserFix(it) },
+            onRunSleep = {
+                val report = viewModel.runSleepConsolidation()
+                Toast.makeText(
+                    context,
+                    "SLEEP consolidated: ${report.templatesCount} templates, ${report.wordsCount} words",
+                    Toast.LENGTH_SHORT
+                ).show()
+            },
+            onSaveJsonToDevice = { exportJsonLauncher.launch("klie_karbi_corrections.json") },
+            onImportJsonFromDevice = { importJsonLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
             onEmailAll = { note ->
                 val file = viewModel.exportCorrectionsFile(note)
                 val body = buildString {
@@ -143,8 +185,8 @@ fun ChatScreen(viewModel: ChatViewModel) {
     if (showCameraDialog) {
         AlertDialog(
             onDismissRequest = { showCameraDialog = false },
-            title = { Text("Capture or Select Image") },
-            text = { Text("Open your device camera to scan an object or choose an image from your gallery.") },
+            title = { Text("Offline OCR & Object Scan") },
+            text = { Text("Capture a photo or pick an image. KLIE reads text or identifies the object offline via ML Kit and translates it using Karbi grammar.") },
             confirmButton = {
                 TextButton(onClick = {
                     showCameraDialog = false
@@ -160,12 +202,12 @@ fun ChatScreen(viewModel: ChatViewModel) {
 
     if (showModelsDialog) {
         ModelSettingsDialog(
-            state = state, miniMindState = miniMindState, onnxState = onnxState,
-            paradeeState = paradeeState, indicTinyAsState = indicTinyAsState,
+            state = state,
+            onnxState = onnxState,
+            paradeeState = paradeeState,
+            indicTinyAsState = indicTinyAsState,
             onDismiss = { showModelsDialog = false },
             onSaveSideLang = { l, u, off -> viewModel.setSideLanguage(l, u, off) },
-            onDownloadMiniMind = { viewModel.downloadMiniMindModel() },
-            onRequestRemoveMiniMind = { confirmRemoveTarget = "minimind" },
             onDownloadOnnx = { viewModel.downloadOnnxModel() },
             onRequestRemoveOnnx = { confirmRemoveTarget = "onnx" },
             onDownloadParadee = { viewModel.downloadParadeeVoice() },
@@ -181,7 +223,6 @@ fun ChatScreen(viewModel: ChatViewModel) {
 
     confirmRemoveTarget?.let { target ->
         val (title, msg, action) = when (target) {
-            "minimind" -> Triple("Remove MiniMind-3V?", "Delete the MiniMind-3V INT8 Vision & Karbi model?", { viewModel.deleteMiniMindModel() })
             "onnx" -> Triple("Remove IndicTrans2 ONNX?", "Delete the 219 MB IndicTrans2 offline model?", { viewModel.deleteOnnxModel() })
             "paradee" -> Triple("Remove Paradee-8M Voice?", "Delete the 8.5 MB Karbi voice pack?", { viewModel.deleteParadeeVoice() })
             else -> Triple("Remove Assamese Voice?", "Delete the 91 MB Assamese TTS voice pack?", { viewModel.deleteIndicTinyAsVoice() })
@@ -191,7 +232,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
 
     if (showThemeDialog) ThemePickerDialog(state.appTheme, { viewModel.setAppTheme(it); showThemeDialog = false }, { showThemeDialog = false })
     if (showHybridDialog) HybridSettingsDialog(state.geminiApiKey, { en, key -> viewModel.setHybridSmartEnglish(en, key); showHybridDialog = false }, { showHybridDialog = false })
-    if (showClearDialog) ConfirmActionDialog("Clear Chat History?", "Delete all chat messages? Your saved Karbi fixes stay intact.", "Clear", onConfirm = { viewModel.clearHistory(); showClearDialog = false }, onDismiss = { showClearDialog = false })
+    if (showClearDialog) ConfirmActionDialog("Clear Chat History?", "Delete all chat messages? Your saved Karbi fixes and SLEEP memory stay intact.", "Clear", onConfirm = { viewModel.clearHistory(); showClearDialog = false }, onDismiss = { showClearDialog = false })
 
     Scaffold(
         containerColor = barColor,
@@ -210,8 +251,12 @@ fun ChatScreen(viewModel: ChatViewModel) {
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { showHybridDialog = true }, modifier = Modifier.size(38.dp)) {
-                            Icon(Icons.Default.AutoAwesome, "Hybrid Smart English", modifier = Modifier.size(20.dp),
-                                tint = if (state.hybridSmartEnglishEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(
+                                Icons.Default.AutoAwesome,
+                                "Hybrid Smart English",
+                                modifier = Modifier.size(20.dp),
+                                tint = if (state.hybridSmartEnglishEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                         IconButton(onClick = { viewModel.toggleVoice() }, modifier = Modifier.size(38.dp)) {
                             Icon(if (state.voiceEnabled) Icons.Default.VolumeUp else Icons.Default.VolumeOff, "Auto Voice Reply", modifier = Modifier.size(20.dp))
@@ -228,7 +273,11 @@ fun ChatScreen(viewModel: ChatViewModel) {
                                     leadingIcon = { Icon(if (state.isDarkMode) Icons.Default.LightMode else Icons.Default.DarkMode, null) },
                                     onClick = { showMenu = false; viewModel.toggleDarkMode() }
                                 )
-                                DropdownMenuItem(text = { Text("Saved Fixes & Feedback (${state.savedCorrections.size})") }, leadingIcon = { Icon(Icons.Default.Feedback, null) }, onClick = { showMenu = false; showFeedbackDialog = true })
+                                DropdownMenuItem(
+                                    text = { Text("Corrections DB & SLEEP (${state.savedCorrections.size})") },
+                                    leadingIcon = { Icon(Icons.Default.Feedback, null) },
+                                    onClick = { showMenu = false; showFeedbackDialog = true }
+                                )
                                 HorizontalDivider(thickness = 0.5.dp)
                                 DropdownMenuItem(text = { Text("Clear Chat History") }, leadingIcon = { Icon(Icons.Default.DeleteSweep, null) }, onClick = { showMenu = false; showClearDialog = true })
                             }
@@ -304,65 +353,131 @@ fun ChatScreen(viewModel: ChatViewModel) {
 }
 
 @Composable
-private fun MessageBubble(msg: ChatMessage, onSpeak: () -> Unit, onSpeakIndic: (String, String?) -> Unit, onFix: (() -> Unit)?) {
+private fun MessageBubble(
+    msg: ChatMessage,
+    onSpeak: () -> Unit,
+    onSpeakIndic: (String, String?) -> Unit,
+    onFix: (() -> Unit)?
+) {
     var showTrace by remember { mutableStateOf(false) }
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start) {
         Surface(
             color = if (msg.isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-            shape = MaterialTheme.shapes.medium, modifier = Modifier.widthIn(max = 315.dp)
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.widthIn(max = 315.dp)
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Text(msg.primaryText, style = MaterialTheme.typography.bodyLarge, fontWeight = if (!msg.isUser) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.weight(1f))
-                    IconButton(onClick = onSpeak, modifier = Modifier.size(32.dp)) { Icon(Icons.Default.VolumeUp, "Speak", modifier = Modifier.size(18.dp)) }
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        msg.primaryText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = if (!msg.isUser) FontWeight.SemiBold else FontWeight.Normal,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(onClick = onSpeak, modifier = Modifier.size(30.dp)) {
+                        Icon(Icons.Default.VolumeUp, "Speak", modifier = Modifier.size(18.dp))
+                    }
                 }
                 msg.secondaryText?.let {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(2.dp))
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (!msg.sideTranslation.isNullOrBlank() && !msg.sideLangLabel.isNullOrBlank()) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(5.dp))
                     HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-                    Spacer(Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        Text("${msg.sideLangLabel}: ${msg.sideTranslation}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { onSpeakIndic(msg.sideTranslation, msg.sideLangLabel) }, modifier = Modifier.size(30.dp)) {
+                    Spacer(Modifier.height(3.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "${msg.sideLangLabel}: ${msg.sideTranslation}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = { onSpeakIndic(msg.sideTranslation, msg.sideLangLabel) }, modifier = Modifier.size(28.dp)) {
                             Icon(Icons.Default.VolumeUp, "Hear Side Language", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
-                if (msg.trace != null || onFix != null) {
+                if (!msg.disclaimer.isNullOrBlank()) {
                     Spacer(Modifier.height(4.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.65f),
+                        shape = MaterialTheme.shapes.extraSmall,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            msg.disclaimer,
+                            style = MaterialTheme.typography.labelSmall.copy(lineHeight = 14.sp),
+                            fontStyle = FontStyle.Italic,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                if (msg.trace != null || onFix != null) {
+                    Spacer(Modifier.height(5.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         if (msg.trace != null) {
-                            TextButton(onClick = { showTrace = !showTrace }, contentPadding = PaddingValues(0.dp)) {
-                                Text(if (showTrace) "Hide Trace" else "How It Built This (${msg.trace.winningModule})", style = MaterialTheme.typography.labelSmall)
-                            }
-                        } else Spacer(Modifier.width(1.dp))
+                            Text(
+                                text = if (showTrace) "Hide Trace" else "How It Built This (${msg.trace.winningModule})",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(MaterialTheme.shapes.extraSmall)
+                                    .clickable { showTrace = !showTrace }
+                                    .padding(vertical = 2.dp)
+                            )
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                        }
                         if (onFix != null) {
-                            TextButton(onClick = onFix, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
-                                Icon(Icons.Default.Edit, null, modifier = Modifier.size(14.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text("Fix", style = MaterialTheme.typography.labelSmall)
+                            Spacer(Modifier.width(8.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .clip(MaterialTheme.shapes.extraSmall)
+                                    .clickable { onFix() }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                            ) {
+                                Icon(Icons.Default.Edit, contentDescription = "Fix", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(13.dp))
+                                Spacer(Modifier.width(3.dp))
+                                Text("Fix", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
                     if (showTrace && msg.trace != null) {
+                        Spacer(Modifier.height(2.dp))
                         Text(
                             buildString {
                                 if (msg.trace.rulesApplied.isNotEmpty()) appendLine("Rules: ${msg.trace.rulesApplied.joinToString(", ")}")
                                 if (msg.trace.rootsUsed.isNotEmpty()) appendLine("Roots: ${msg.trace.rootsUsed.joinToString(", ")}")
-                                if (msg.trace.missingTier1Words.isNotEmpty()) append("Missing Tier-1: ${msg.trace.missingTier1Words.joinToString(", ")}")
+                                if (msg.trace.missingTier1Words.isNotEmpty()) append("Kept Unseen: ${msg.trace.missingTier1Words.joinToString(", ")}")
                             }.trim(),
-                            style = MaterialTheme.typography.labelSmall
+                            style = MaterialTheme.typography.labelSmall.copy(lineHeight = 14.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
                 if (!msg.isUser) {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(3.dp))
                     Text(
                         "Beta (can make mistakes): Still learning Karbi language from checked references; companion Indic translations & TTS are AI-generated.",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelSmall.copy(lineHeight = 13.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
                     )
                 }

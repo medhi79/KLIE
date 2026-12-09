@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.karbi.llbot.model.SideLanguage
-import com.karbi.llbot.modules.MiniMindDownloadState
 import com.karbi.llbot.modules.OnnxDownloadState
 import com.karbi.llbot.voice.VoiceDownloadState
 import kotlin.math.abs
@@ -18,14 +17,11 @@ import kotlin.math.abs
 @Composable
 internal fun ModelSettingsDialog(
     state: ChatUiState,
-    miniMindState: MiniMindDownloadState,
     onnxState: OnnxDownloadState,
     paradeeState: VoiceDownloadState,
     indicTinyAsState: VoiceDownloadState,
     onDismiss: () -> Unit,
     onSaveSideLang: (SideLanguage, String, Boolean) -> Unit,
-    onDownloadMiniMind: () -> Unit,
-    onRequestRemoveMiniMind: () -> Unit,
     onDownloadOnnx: () -> Unit,
     onRequestRemoveOnnx: () -> Unit,
     onDownloadParadee: () -> Unit,
@@ -49,7 +45,7 @@ internal fun ModelSettingsDialog(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    "English → Karbi always remains default. Pick one companion language to display side-by-side:",
+                    "English → Karbi always uses KLIE's offline verified & grammar engine (Camera OCR/Object Scan is bundled offline via ML Kit). Pick one optional companion language:",
                     style = MaterialTheme.typography.bodySmall
                 )
                 SideLanguage.entries.forEach { lang ->
@@ -81,28 +77,6 @@ internal fun ModelSettingsDialog(
                         }
                     )
                 }
-
-                HorizontalDivider(thickness = 0.5.dp)
-                Text("Offline Multimodal AI (MiniMind-3V INT8)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                when (miniMindState) {
-                    is MiniMindDownloadState.NotDownloaded -> Button(onClick = onDownloadMiniMind, modifier = Modifier.fillMaxWidth()) {
-                        Text("Download MiniMind-3V INT8 (Vision + Karbi)")
-                    }
-                    is MiniMindDownloadState.Downloading -> {
-                        Text("Downloading MiniMind-3V: ${miniMindState.percent}% (${miniMindState.downloadedMb}/${miniMindState.totalMb} MB)", style = MaterialTheme.typography.bodySmall)
-                        LinearProgressIndicator(progress = { miniMindState.percent / 100f }, modifier = Modifier.fillMaxWidth())
-                    }
-                    is MiniMindDownloadState.Extracting -> {
-                        Text("Extracting MiniMind-3V ONNX...", style = MaterialTheme.typography.bodySmall)
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
-                    is MiniMindDownloadState.Ready -> ReadyRow("MiniMind-3V Ready (Active)", "Remove", onRequestRemoveMiniMind)
-                    is MiniMindDownloadState.Error -> {
-                        Text("MiniMind error: ${miniMindState.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                        Button(onClick = onDownloadMiniMind, modifier = Modifier.fillMaxWidth()) { Text("Retry MiniMind-3V Download") }
-                    }
-                }
-                Text("MiniMind-V / MiniMind-3V • Apache 2.0 License", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                 HorizontalDivider(thickness = 0.5.dp)
                 Text("Offline Neural ONNX (Companion Indic)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)

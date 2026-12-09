@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.karbi.llbot.data.UserCorrection
 import com.karbi.llbot.model.AppTheme
+import com.karbi.llbot.modules.SleepConsolidationReport
 import java.io.File
 
 internal const val KLIE_FEEDBACK_EMAIL = "klie.app.feedback@zohomail.in"
@@ -65,7 +66,7 @@ internal fun FixTranslationDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Saved fixes override future translations offline and can be emailed to $KLIE_FEEDBACK_EMAIL.",
+                    "Saved fixes override future replies offline, automatically feed SLEEP pattern consolidation, and can be exported or emailed to $KLIE_FEEDBACK_EMAIL.",
                     style = MaterialTheme.typography.bodySmall
                 )
                 OutlinedTextField(
@@ -103,25 +104,72 @@ internal fun FixTranslationDialog(
 @Composable
 internal fun SavedFixesDialog(
     corrections: List<UserCorrection>,
+    sleepReport: SleepConsolidationReport,
     onDismiss: () -> Unit,
     onEditFix: (UserCorrection) -> Unit,
     onDeleteFix: (String) -> Unit,
+    onRunSleep: () -> Unit,
+    onSaveJsonToDevice: () -> Unit,
+    onImportJsonFromDevice: () -> Unit,
     onEmailAll: (String) -> Unit
 ) {
     var note by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Saved Fixes & Email Feedback") },
+        title = { Text("Corrections DB & SLEEP Memory") },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Surface(
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            "SLEEP Consolidated Memory (Frozen Tier-1 Base)",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            "Templates: ${sleepReport.templatesCount} • Learned Words: ${sleepReport.wordsCount} • Last Run: ${sleepReport.lastRun}",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        OutlinedButton(
+                            onClick = onRunSleep,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text("Run SLEEP Consolidation Now", style = MaterialTheme.typography.labelMedium) }
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = onSaveJsonToDevice,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Save JSON", style = MaterialTheme.typography.labelSmall) }
+                    OutlinedButton(
+                        onClick = onImportJsonFromDevice,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Import JSON", style = MaterialTheme.typography.labelSmall) }
+                }
+
                 Text(
-                    "Saved local overrides (${corrections.size}) apply instantly offline. Tap any fix to edit, or email JSON to $KLIE_FEEDBACK_EMAIL.",
-                    style = MaterialTheme.typography.bodySmall
+                    "Saved local overrides (${corrections.size}):",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
-                if (corrections.isNotEmpty()) {
+                if (corrections.isEmpty()) {
+                    Text(
+                        "No saved fixes yet. Tap Fix on any reply to build your offline Karbi database.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
                     HorizontalDivider(thickness = 0.5.dp)
                     corrections.forEach { fix ->
                         Row(
@@ -133,16 +181,17 @@ internal fun SavedFixesDialog(
                                 Text(fix.sourceText, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                                 Text(fix.correctedKarbi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                             }
-                            IconButton(onClick = { onEditFix(fix) }, modifier = Modifier.size(32.dp)) {
+                            IconButton(onClick = { onEditFix(fix) }, modifier = Modifier.size(30.dp)) {
                                 Icon(Icons.Default.Edit, contentDescription = "Edit Fix", modifier = Modifier.size(16.dp))
                             }
-                            IconButton(onClick = { onDeleteFix(fix.sourceText) }, modifier = Modifier.size(32.dp)) {
+                            IconButton(onClick = { onDeleteFix(fix.sourceText) }, modifier = Modifier.size(30.dp)) {
                                 Icon(Icons.Default.Delete, contentDescription = "Delete Fix", modifier = Modifier.size(16.dp))
                             }
                         }
                     }
                     HorizontalDivider(thickness = 0.5.dp)
                 }
+
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
@@ -152,7 +201,7 @@ internal fun SavedFixesDialog(
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onEmailAll(note) }) { Text("Email Fixes (JSON)") } },
+        confirmButton = { TextButton(onClick = { onEmailAll(note) }) { Text("Email JSON") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } }
     )
 }
