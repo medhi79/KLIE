@@ -1,5 +1,6 @@
 package com.karbi.llbot.modules
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -18,9 +19,9 @@ class SmolVlmTokenizer(tokenizerFile: File) {
     )
 
     init {
-        val (enc, dec) = buildByteMaps()
-        byteEncoder = enc
-        byteDecoder = dec
+        val maps = buildByteMaps()
+        byteEncoder = maps.first
+        byteDecoder = maps.second
 
         val root = JSONObject(tokenizerFile.readText(Charsets.UTF_8))
         val modelObj = root.getJSONObject("model")
@@ -42,7 +43,7 @@ class SmolVlmTokenizer(tokenizerFile: File) {
                         val sp = item.indexOf(' ')
                         if (sp > 0) merges[item.substring(0, sp) to item.substring(sp + 1)] = i
                     }
-                    is org.json.JSONArray -> {
+                    is JSONArray -> {
                         if (item.length() >= 2) merges[item.getString(0) to item.getString(1)] = i
                     }
                 }
@@ -185,6 +186,6 @@ class SmolVlmTokenizer(tokenizerFile: File) {
             enc[bs[i]] = ch
             dec[ch] = bs[i].toByte()
         }
-        return enc to dec
+        return Pair(enc, dec)
     }
 }
