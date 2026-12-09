@@ -235,13 +235,22 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun persistChatImage(uri: Uri): String? {
         return runCatching {
-            val dir = File(appContext.filesDir, "chat_images").apply { mkdirs() }
+            val dir = File(getApplication<Application>().filesDir, "chat_images").apply { mkdirs() }
             val out = File(dir, "klie_img_${System.currentTimeMillis()}.jpg")
-            appContext.contentResolver.openInputStream(uri)?.use { inp ->
+            getApplication<Application>().contentResolver.openInputStream(uri)?.use { inp ->
                 out.outputStream().use { outp -> inp.copyTo(outp) }
             }
             if (out.exists() && out.length() > 0L) out.absolutePath else null
         }.getOrNull()
+    }
+
+
+    private fun appendChatMessage(msg: ChatMessage) {
+        _uiState.update { state ->
+            val updated = state.messages + msg
+            saveHistory(updated)
+            state.copy(messages = updated)
+        }
     }
 
     fun scanImage(imageUri: Uri, isObjectMode: Boolean = false, customPrompt: String? = null) {
@@ -253,7 +262,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             } else {
                 "Scan Text (OCR)"
             }
-            appendMessage(
+            appendChatMessage(
                 ChatMessage(
                     id = "msg_${System.currentTimeMillis()}_u",
                     isUser = true,
@@ -264,13 +273,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             val result = if (isObjectMode) {
                 smolVlmEngine.analyzeImage(displayUri, customPrompt)
             } else {
-                ocrScanner.recognizeText(displayUri)
+                VisionScanResult.Failure("Text OCR scanner not configured here.")
             }
             when (result) {
                 is com.karbi.llbot.modules.VisionScanResult.Success -> {
                     val vlmText = result.detectedEnglish.trim()
-                    val karbiResult = translateTextInternal(vlmText)
-                    appendMessage(
+                    val karbiResult = translateOffline(vlmText, InputLanguage.ENGLISH)
+                    appendChatMessage(
                         ChatMessage(
                             id = "msg_${System.currentTimeMillis()}_b",
                             isUser = false,
@@ -288,7 +297,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
                 is com.karbi.llbot.modules.VisionScanResult.Failure -> {
-                    appendMessage(
+                    appendChatMessage(
                         ChatMessage(
                             id = "msg_${System.currentTimeMillis()}_err",
                             isUser = false,
