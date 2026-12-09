@@ -188,7 +188,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         if (lang != InputLanguage.KARBI && (reply.isFallback || reply.trace.missingTier1Words.isNotEmpty())) {
             grammarFallback.translate(trimmed) { lookupLexiconWord(it) }?.let { fb ->
                 reply = fb.reply
-                disclaimer = fb.disclaimer
             }
         }
         return reply to disclaimer
@@ -226,7 +225,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 trace = reply.trace,
                 sideLangLabel = if (sideOut != null) activeSide.label else null,
                 sideTranslation = sideOut,
-                disclaimer = disclaimer
             )
             _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
             if (_uiState.value.voiceEnabled) speakMessage(botMsg)
@@ -287,9 +285,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                             secondaryText = "$vlmText (${result.detail})",
                             detectedTag = "SmolVLM-256M",
                             trace = karbiResult.trace,
-                            
-                            
-                            disclaimer = karbiResult.disclaimer
                         )
                     )
                     if (_uiState.value.voiceEnabled) {
@@ -320,7 +315,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         msg.copy(
                             primaryText = correctedKarbi.trim(),
                             secondaryText = sourceText.trim(),
-                            disclaimer = null,
                             trace = ModuleTrace("User Verified Fix", 1.0f, listOf("Stage 0 Local Override (user_corrections.json)"), emptyList())
                         )
                     } else msg
@@ -492,7 +486,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                             trace = trace,
                             sideLangLabel = if (o.isNull("sideLangLabel")) null else o.optString("sideLangLabel"),
                             sideTranslation = if (o.isNull("sideTranslation")) null else o.optString("sideTranslation"),
-                            disclaimer = if (o.isNull("disclaimer")) null else o.optString("disclaimer")
                         )
                     )
                 }

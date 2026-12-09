@@ -37,7 +37,7 @@ class SmolVlmOnnxEngine(
 
     @Synchronized
     private fun ensureLoaded(): Boolean {
-        val dir = modelManager.modelDir()
+        val dir: File = modelManager.modelDir
         if (!modelManager.isReady()) return false
         if (loadedDirPath == dir.absolutePath &&
             visionSession != null && embedSession != null &&
