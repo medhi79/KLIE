@@ -2,6 +2,9 @@ package com.karbi.llbot.modules
 
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
+import ai.onnxruntime.OnnxJavaType
+import ai.onnxruntime.TensorInfo
+import java.nio.IntBuffer
 import ai.onnxruntime.OrtSession
 import android.content.Context
 import android.graphics.Bitmap
@@ -414,7 +417,7 @@ class SmolVlmOnnxEngine(
             }
             OnnxJavaType.BOOL -> {
                 val arr = BooleanArray(total) { true }
-                OnnxTensor.createTensor(env, java.nio.ByteBuffer.wrap(ByteArray(total) { 1 }).asReadOnlyBuffer(), dims)
+                OnnxTensor.createTensor(env, ByteBuffer.allocateDirect(total).apply { repeat(total) { put(1.toByte()) }; rewind() }, dims, OnnxJavaType.BOOL)
             }
             else -> {
                 val arr = LongArray(total) { 1L }
