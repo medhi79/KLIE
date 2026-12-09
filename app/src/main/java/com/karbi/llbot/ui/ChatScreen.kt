@@ -62,6 +62,8 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var showClearDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showModelsDialog by remember { mutableStateOf(false) }
+    var draftIndicEnabled by remember(state.indicMultilingualEnabled) { mutableStateOf(state.indicMultilingualEnabled) }
+    var draftIndicPair by remember(state.indicPairMode) { mutableStateOf(state.indicPairMode) }
     var showFeedbackDialog by remember { mutableStateOf(false) }
     var showKlieCamera by remember { mutableStateOf(false) }
     var zoomedImagePath by remember { mutableStateOf<String?>(null) }
