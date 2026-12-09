@@ -142,5 +142,6 @@ data class ChatMessage(
     val trace: ModuleTrace? = null,
     val sideLangLabel: String? = null,
     val sideTranslation: String? = null,
-    val disclaimer: String? = null
+    val disclaimer: String? = null,
+    val imagePath: String? = null
 )

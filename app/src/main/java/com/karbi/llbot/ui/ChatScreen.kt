@@ -1,16 +1,16 @@
 package com.karbi.llbot.ui
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
+import android.graphics.BitmapFactory
 import android.speech.RecognizerIntent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -26,14 +26,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.karbi.llbot.model.ChatMessage
 import com.karbi.llbot.model.SideLanguage
 import com.karbi.llbot.modules.SmolVlmDownloadState
@@ -55,8 +62,9 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var showClearDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
     var showModelsDialog by remember { mutableStateOf(false) }
-    var showCameraDialog by remember { mutableStateOf(false) }
     var showFeedbackDialog by remember { mutableStateOf(false) }
+    var showKlieCamera by remember { mutableStateOf(false) }
+    var zoomedImagePath by remember { mutableStateOf<String?>(null) }
     var confirmRemoveTarget by remember { mutableStateOf<String?>(null) }
 
     var editingMsgId by remember { mutableStateOf<String?>(null) }
@@ -65,8 +73,8 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var editOriginal by remember { mutableStateOf("") }
     var showFixDialog by remember { mutableStateOf(false) }
 
-    var pendingPhotoUriStr by rememberSaveable { mutableStateOf<String?>(null) }
-    var scanObjectMode by rememberSaveable { mutableStateOf(false) }
+    var galleryObjectMode by rememberSaveable { mutableStateOf(true) }
+    var galleryCustomPrompt by rememberSaveable { mutableStateOf<String?>(null) }
 
     val listState = rememberLazyListState()
     val quickChips = listOf(
@@ -88,27 +96,11 @@ fun ChatScreen(viewModel: ChatViewModel) {
         }
     }
 
-    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val uriStr = pendingPhotoUriStr
-        if (ok && !uriStr.isNullOrBlank()) viewModel.scanImage(Uri.parse(uriStr), scanObjectMode)
-    }
-
-    val launchCamera: () -> Unit = {
-        runCatching {
-            val dir = File(context.cacheDir, "camera").apply { mkdirs() }
-            val file = File(dir, "klie_capture_${System.currentTimeMillis()}.jpg")
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-            pendingPhotoUriStr = uri.toString()
-            cameraLauncher.launch(uri)
-        }.onFailure { Toast.makeText(context, "Unable to open camera: ${it.message}", Toast.LENGTH_SHORT).show() }
-    }
-
-    val cameraPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) launchCamera() else Toast.makeText(context, "Camera permission required.", Toast.LENGTH_SHORT).show()
-    }
-
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) viewModel.scanImage(uri, scanObjectMode)
+        if (uri != null) {
+            viewModel.scanImage(uri, galleryObjectMode, galleryCustomPrompt)
+            galleryCustomPrompt = null
+        }
     }
 
     val exportJsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -131,6 +123,32 @@ fun ChatScreen(viewModel: ChatViewModel) {
                 Toast.LENGTH_SHORT
             ).show()
         }
+    }
+
+    if (showKlieCamera) {
+        Dialog(
+            onDismissRequest = { showKlieCamera = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            KlieCameraScreen(
+                initialObjectMode = smolVlmState is SmolVlmDownloadState.Ready || state.hybridSmartEnglishEnabled,
+                onClose = { showKlieCamera = false },
+                onGalleryPick = { objMode, prompt ->
+                    showKlieCamera = false
+                    galleryObjectMode = objMode
+                    galleryCustomPrompt = prompt
+                    galleryLauncher.launch("image/*")
+                },
+                onImageCaptured = { capturedUri, objMode, prompt ->
+                    showKlieCamera = false
+                    viewModel.scanImage(capturedUri, objMode, prompt)
+                }
+            )
+        }
+    }
+
+    zoomedImagePath?.let { imgPath ->
+        FullScreenImageDialog(imagePath = imgPath, onDismiss = { zoomedImagePath = null })
     }
 
     if (showFixDialog) {
@@ -186,57 +204,6 @@ fun ChatScreen(viewModel: ChatViewModel) {
         )
     }
 
-    if (showCameraDialog) {
-        AlertDialog(
-            onDismissRequest = { showCameraDialog = false },
-            title = { Text("Visual Scan Mode") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        FilterChip(
-                            selected = !scanObjectMode,
-                            onClick = { scanObjectMode = false },
-                            label = { Text("Scan Text (OCR)", style = MaterialTheme.typography.labelMedium) },
-                            modifier = Modifier.weight(1f)
-                        )
-                        FilterChip(
-                            selected = scanObjectMode,
-                            onClick = { scanObjectMode = true },
-                            label = { Text("Scan Object", style = MaterialTheme.typography.labelMedium) },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    if (!scanObjectMode) {
-                        Text(
-                            "Reads printed English text offline via ML Kit (never mixed with background objects) and translates it to Hills Karbi.",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    } else {
-                        val readyNote = when {
-                            smolVlmState is SmolVlmDownloadState.Ready ->
-                                "Uses offline SmolVLM-256M Vision to identify the main object in 1–3 English words, then translates via KLIE's offline Karbi engine."
-                            state.hybridSmartEnglishEnabled && state.geminiApiKey.isNotBlank() ->
-                                "SmolVLM-256M is not downloaded; will use Hybrid Gemini Vision to identify the object in English, then translate via KLIE's offline Karbi engine."
-                            else ->
-                                "Requires SmolVLM-256M (~182 MB) in Menu (≡) → Languages, Models & Voices (or enable Hybrid Smart English)."
-                        }
-                        Text(readyNote, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showCameraDialog = false
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) launchCamera()
-                    else cameraPermLauncher.launch(Manifest.permission.CAMERA)
-                }) { Text("Open Camera") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showCameraDialog = false; galleryLauncher.launch("image/*") }) { Text("Gallery") }
-            }
-        )
-    }
-
     if (showModelsDialog) {
         ModelSettingsDialog(
             state = state,
@@ -263,7 +230,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
 
     confirmRemoveTarget?.let { target ->
         val (title, msg, action) = when (target) {
-            "smolvlm" -> Triple("Remove SmolVLM-256M Vision?", "Delete the ~182 MB offline SmolVLM-256M object scanner?", { viewModel.deleteSmolVlmModel() })
+            "smolvlm" -> Triple("Remove SmolVLM-256M Vision?", "Delete the ~182 MB offline SmolVLM-256M vision model?", { viewModel.deleteSmolVlmModel() })
             "onnx" -> Triple("Remove IndicTrans2 ONNX?", "Delete the 219 MB IndicTrans2 offline model?", { viewModel.deleteOnnxModel() })
             "paradee" -> Triple("Remove Paradee-8M Voice?", "Delete the 8.5 MB Karbi voice pack?", { viewModel.deleteParadeeVoice() })
             else -> Triple("Remove Assamese Voice?", "Delete the 91 MB Assamese TTS voice pack?", { viewModel.deleteIndicTinyAsVoice() })
@@ -340,6 +307,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
                     val prevPrompt = if (!msg.isUser && idx > 0) state.messages.subList(0, idx).lastOrNull { it.isUser }?.primaryText ?: (msg.secondaryText ?: "") else ""
                     MessageBubble(
                         msg = msg,
+                        onImageClick = { path -> zoomedImagePath = path },
                         onSpeak = { viewModel.speakMessage(msg) },
                         onSpeakIndic = { txt, lbl -> viewModel.speakIndicText(txt, lbl) },
                         onFix = if (!msg.isUser && msg.id != "welcome") {
@@ -367,8 +335,8 @@ fun ChatScreen(viewModel: ChatViewModel) {
                             singleLine = true, shape = MaterialTheme.shapes.large
                         )
                         Spacer(Modifier.width(4.dp))
-                        FilledTonalIconButton(onClick = { showCameraDialog = true }, modifier = Modifier.size(40.dp)) {
-                            Icon(Icons.Default.PhotoCamera, "Camera or Image", modifier = Modifier.size(20.dp))
+                        FilledTonalIconButton(onClick = { showKlieCamera = true }, modifier = Modifier.size(40.dp)) {
+                            Icon(Icons.Default.PhotoCamera, "KLIE Camera", modifier = Modifier.size(20.dp))
                         }
                         Spacer(Modifier.width(4.dp))
                         FilledTonalIconButton(
@@ -394,13 +362,81 @@ fun ChatScreen(viewModel: ChatViewModel) {
 }
 
 @Composable
+private fun rememberLocalImageBitmap(path: String?): ImageBitmap? {
+    if (path.isNullOrBlank()) return null
+    return remember(path) {
+        runCatching {
+            val f = File(path)
+            if (!f.exists()) return@runCatching null
+            val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
+            BitmapFactory.decodeFile(f.absolutePath, opts)?.asImageBitmap()
+        }.getOrNull()
+    }
+}
+
+@Composable
+private fun FullScreenImageDialog(imagePath: String, onDismiss: () -> Unit) {
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+    val bmp = remember(imagePath) {
+        runCatching { BitmapFactory.decodeFile(imagePath)?.asImageBitmap() }.getOrNull()
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .pointerInput(Unit) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        scale = (scale * zoom).coerceIn(1f, 5f)
+                        offset = if (scale > 1f) offset + pan else Offset.Zero
+                    }
+                }
+        ) {
+            bmp?.let {
+                Image(
+                    bitmap = it,
+                    contentDescription = "Zoomed Photo",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer(
+                            scaleX = scale,
+                            scaleY = scale,
+                            translationX = offset.x,
+                            translationY = offset.y
+                        )
+                )
+            }
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(12.dp)
+                    .background(Color.Black.copy(alpha = 0.6f), MaterialTheme.shapes.small)
+            ) {
+                Icon(Icons.Default.Close, contentDescription = "Close Zoom", tint = Color.White)
+            }
+        }
+    }
+}
+
+@Composable
 private fun MessageBubble(
     msg: ChatMessage,
+    onImageClick: (String) -> Unit,
     onSpeak: () -> Unit,
     onSpeakIndic: (String, String?) -> Unit,
     onFix: (() -> Unit)?
 ) {
     var showTrace by remember { mutableStateOf(false) }
+    val chatBitmap = rememberLocalImageBitmap(msg.imagePath)
+
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = if (msg.isUser) Arrangement.End else Arrangement.Start) {
         Surface(
             color = if (msg.isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
@@ -408,6 +444,19 @@ private fun MessageBubble(
             modifier = Modifier.widthIn(max = 315.dp)
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                if (chatBitmap != null && msg.imagePath != null) {
+                    Image(
+                        bitmap = chatBitmap,
+                        contentDescription = "Captured Photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 140.dp, max = 210.dp)
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable { onImageClick(msg.imagePath) }
+                    )
+                    Spacer(Modifier.height(6.dp))
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,

@@ -1,363 +1,345 @@
 package com.karbi.llbot.modules
 
-import ai.onnxruntime.OnnxJavaType
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
-import ai.onnxruntime.TensorInfo
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Matrix
-import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
+import androidx.exifinterface.media.ExifInterface
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
+import java.util.Locale
 
 class SmolVlmOnnxEngine(
     private val context: Context,
     private val modelManager: SmolVlmModelManager
 ) {
-    private val env: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
-    private val mutex = Mutex()
-
+    private val ortEnv: OrtEnvironment by lazy { OrtEnvironment.getEnvironment() }
     private var visionSession: OrtSession? = null
     private var embedSession: OrtSession? = null
     private var decoderSession: OrtSession? = null
     private var tokenizer: SmolVlmTokenizer? = null
+    private var loadedDirPath: String? = null
 
-    private fun sessionOptions(): OrtSession.SessionOptions = OrtSession.SessionOptions().apply {
-        setIntraOpNumThreads(4)
-        setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
-    }
+    private val imgSize = 512
+    private val maxNewTokens = 64
 
-    private fun ensureLoaded() {
-        if (!modelManager.isReady()) {
-            throw IllegalStateException("SmolVLM-256M model is not downloaded yet.")
+    @Synchronized
+    private fun ensureLoaded(): Boolean {
+        val dir = modelManager.modelDir()
+        if (!modelManager.isReady()) return false
+        if (loadedDirPath == dir.absolutePath &&
+            visionSession != null && embedSession != null &&
+            decoderSession != null && tokenizer != null
+        ) {
+            return true
         }
-        if (tokenizer == null) {
-            tokenizer = SmolVlmTokenizer(modelManager.tokenizerFile)
+
+        close()
+        val opts = OrtSession.SessionOptions().apply {
+            setIntraOpNumThreads(4)
+            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT)
         }
-        val opts = sessionOptions()
-        if (visionSession == null) {
-            visionSession = env.createSession(modelManager.visionEncoderFile.absolutePath, opts)
-        }
-        if (embedSession == null) {
-            embedSession = env.createSession(modelManager.embedTokensFile.absolutePath, opts)
-        }
-        if (decoderSession == null) {
-            decoderSession = env.createSession(modelManager.decoderFile.absolutePath, opts)
-        }
-    }
 
-    suspend fun identifyObject(uri: Uri): VisionScanResult = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            runCatching {
-                ensureLoaded()
-                val vSess = visionSession!!
-                val eSess = embedSession!!
-                val dSess = decoderSession!!
-                val tok = tokenizer!!
-
-                val chw = preprocessImage(uri, 512)
-                    ?: return@withContext VisionScanResult.Failure("Could not decode captured photo.")
-
-                // 1. Encode 512x512 image into visual embeddings
-                val (visualFlat, hiddenSize) = runVisionEncoder(vSess, chw, 512)
-                val numVisualTokens = (visualFlat.size / hiddenSize).coerceAtLeast(1)
-
-                // 2. Build SmolVLM single-image prompt with exact visual token count
-                val imageTokens = "<image>".repeat(numVisualTokens)
-                val prompt = "<|im_start|>User:<fake_token_around_image><global-img>$imageTokens<fake_token_around_image>Name the single main object in 1 to 3 simple English words.<end_of_utterance>\nAssistant:"
-                val inputIds = tok.encode(prompt)
-                val imageTokenId = tok.tokenId("<image>") ?: 49190L
-
-                // 3. Embed text tokens and inject visual features at <image> slots
-                val mergedEmbeds = buildMergedEmbeddings(eSess, inputIds, imageTokenId, visualFlat, hiddenSize)
-
-                // 4. Autoregressive greedy decoding (max 10 English tokens)
-                val generatedIds = decodeObjectPhrase(eSess, dSess, tok, mergedEmbeds, inputIds.size, hiddenSize, maxNewTokens = 10)
-                val rawText = tok.decode(generatedIds)
-                val cleaned = cleanObjectPhrase(rawText)
-
-                if (cleaned.isBlank()) {
-                    VisionScanResult.Failure("SmolVLM could not identify a clear object. Try centering the object in better light.")
-                } else {
-                    VisionScanResult.Success(
-                        detectedEnglish = cleaned,
-                        scanType = "SmolVLM-256M",
-                        detail = "Offline Vision Model → Offline Karbi"
-                    )
-                }
-            }.getOrElse { e ->
-                VisionScanResult.Failure("SmolVLM error: ${e.message ?: e::class.java.simpleName}")
-            }
+        return runCatching {
+            visionSession = ortEnv.createSession(File(dir, "vision_encoder_q4.onnx").absolutePath, opts)
+            embedSession = ortEnv.createSession(File(dir, "embed_tokens_int8.onnx").absolutePath, opts)
+            decoderSession = ortEnv.createSession(File(dir, "decoder_model_merged_q4.onnx").absolutePath, opts)
+            tokenizer = SmolVlmTokenizer(File(dir, "tokenizer.json"))
+            loadedDirPath = dir.absolutePath
+            true
+        }.getOrElse {
+            close()
+            false
         }
     }
 
-    private fun runVisionEncoder(vSess: OrtSession, chw: FloatArray, size: Int): Pair<FloatArray, Int> {
-        val pvInfo = vSess.inputInfo["pixel_values"]?.info as? TensorInfo
-        val pvRank = pvInfo?.shape?.size ?: 5
-        val pvShape = if (pvRank == 4) {
-            longArrayOf(1L, 3L, size.toLong(), size.toLong())
-        } else {
-            longArrayOf(1L, 1L, 3L, size.toLong(), size.toLong())
-        }
-
-        val inputs = LinkedHashMap<String, OnnxTensor>()
-        try {
-            inputs["pixel_values"] = OnnxTensor.createTensor(env, FloatBuffer.wrap(chw), pvShape)
-
-            val maskNode = vSess.inputInfo["pixel_attention_mask"]
-            if (maskNode != null) {
-                val mInfo = maskNode.info as? TensorInfo
-                val mRank = mInfo?.shape?.size ?: 4
-                val mShape = if (mRank == 3) {
-                    longArrayOf(1L, size.toLong(), size.toLong())
-                } else {
-                    longArrayOf(1L, 1L, size.toLong(), size.toLong())
-                }
-                val count = size * size
-                if (mInfo?.type == OnnxJavaType.BOOL) {
-                    val bb = ByteBuffer.allocateDirect(count)
-                    for (i in 0 until count) bb.put(1.toByte())
-                    bb.rewind()
-                    inputs["pixel_attention_mask"] = OnnxTensor.createTensor(env, bb, mShape, OnnxJavaType.BOOL)
-                } else {
-                    val ones = LongArray(count) { 1L }
-                    inputs["pixel_attention_mask"] = OnnxTensor.createTensor(env, LongBuffer.wrap(ones), mShape)
-                }
+    suspend fun analyzeImage(imageUri: Uri, customPrompt: String? = null): VisionScanResult =
+        withContext(Dispatchers.Default) {
+            if (!ensureLoaded()) {
+                return@withContext VisionScanResult.Failure(
+                    "SmolVLM-256M model files are not ready. Download them in Menu (≡) -> Languages, Models & Voices."
+                )
             }
 
-            vSess.run(inputs).use { res ->
-                val outName = vSess.outputNames.first()
-                val outTensor = res.get(outName).get() as OnnxTensor
-                val outShape = outTensor.info.shape
-                val hidden = outShape.lastOrNull()?.toInt()?.takeIf { it > 0 } ?: 576
-                val fb = outTensor.floatBuffer
-                val flat = FloatArray(fb.remaining())
-                fb.get(flat)
-                return flat to hidden
-            }
-        } finally {
-            inputs.values.forEach { runCatching { it.close() } }
-        }
-    }
+            val vSess = visionSession ?: return@withContext VisionScanResult.Failure("Vision encoder unavailable.")
+            val eSess = embedSession ?: return@withContext VisionScanResult.Failure("Token embedding unavailable.")
+            val dSess = decoderSession ?: return@withContext VisionScanResult.Failure("Language decoder unavailable.")
+            val tok = tokenizer ?: return@withContext VisionScanResult.Failure("Tokenizer unavailable.")
 
-    private fun buildMergedEmbeddings(
-        eSess: OrtSession,
-        inputIds: LongArray,
-        imageTokenId: Long,
-        visualFlat: FloatArray,
-        hiddenSize: Int
-    ): FloatArray {
-        val seqLen = inputIds.size
-        val idInputName = eSess.inputNames.first()
-        val idTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(inputIds), longArrayOf(1L, seqLen.toLong()))
-        val embeds: FloatArray
-        try {
-            eSess.run(mapOf(idInputName to idTensor)).use { res ->
-                val outTensor = res.get(eSess.outputNames.first()).get() as OnnxTensor
-                val fb = outTensor.floatBuffer
-                embeds = FloatArray(fb.remaining())
-                fb.get(embeds)
+            val pixelValues = loadAspectPaddedChw(imageUri)
+                ?: return@withContext VisionScanResult.Failure("Unable to decode image for SmolVLM-256M.")
+
+            val question = customPrompt?.trim()?.takeIf { it.isNotEmpty() }
+                ?: "Describe what you see in detail, including objects, text, and scene."
+
+            val rawAnswer = runCatching {
+                generateFullVlmReply(vSess, eSess, dSess, tok, pixelValues, question)
+            }.getOrElse { ex ->
+                return@withContext VisionScanResult.Failure("SmolVLM-256M inference error: ${ex.message ?: "unknown"}")
             }
-        } finally {
-            idTensor.close()
+
+            val cleaned = cleanRawVlmOutput(rawAnswer)
+            if (cleaned.isBlank()) {
+                return@withContext VisionScanResult.Failure("SmolVLM-256M returned an empty description.")
+            }
+
+            val detailLabel = if (customPrompt.isNullOrBlank()) {
+                "SmolVLM-256M Raw VLM"
+            } else {
+                "SmolVLM-256M VQA"
+            }
+            VisionScanResult.Success(
+                scanType = "SmolVLM-256M",
+                detectedEnglish = cleaned,
+                detail = detailLabel
+            )
         }
 
-        val maxVisTokens = visualFlat.size / hiddenSize
-        var visIdx = 0
-        for (pos in 0 until seqLen) {
-            if (inputIds[pos] == imageTokenId && visIdx < maxVisTokens) {
-                System.arraycopy(visualFlat, visIdx * hiddenSize, embeds, pos * hiddenSize, hiddenSize)
-                visIdx++
-            }
-        }
-        return embeds
-    }
-
-    private fun embedSingleToken(eSess: OrtSession, tokenId: Long, hiddenSize: Int): FloatArray {
-        val idInputName = eSess.inputNames.first()
-        val idTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(longArrayOf(tokenId)), longArrayOf(1L, 1L))
-        try {
-            eSess.run(mapOf(idInputName to idTensor)).use { res ->
-                val outTensor = res.get(eSess.outputNames.first()).get() as OnnxTensor
-                val fb = outTensor.floatBuffer
-                val arr = FloatArray(minOf(fb.remaining(), hiddenSize))
-                fb.get(arr)
-                return arr
-            }
-        } finally {
-            idTensor.close()
-        }
-    }
-
-    private fun decodeObjectPhrase(
+    private fun generateFullVlmReply(
+        vSess: OrtSession,
         eSess: OrtSession,
         dSess: OrtSession,
         tok: SmolVlmTokenizer,
-        promptEmbeds: FloatArray,
-        promptLen: Int,
-        hiddenSize: Int,
-        maxNewTokens: Int
-    ): List<Long> {
-        val eosIds = tok.eosTokenIds()
-        val generated = mutableListOf<Long>()
+        pixelValues: FloatArray,
+        question: String
+    ): String {
+        val imgTokenId = tok.tokenId("<image>") ?: 49190L
+        val imageSeqLen = 64
 
-        val pastInputNames = dSess.inputNames.filter { it.startsWith("past_key_values.") }.sorted()
-        val hasPositionIds = "position_ids" in dSess.inputNames
-        val hasAttentionMask = "attention_mask" in dSess.inputNames
+        val imgInputName = vSess.inputNames.firstOrNull() ?: "pixel_values"
+        val imgTensor = OnnxTensor.createTensor(
+            ortEnv,
+            FloatBuffer.wrap(pixelValues),
+            longArrayOf(1L, 3L, imgSize.toLong(), imgSize.toLong())
+        )
 
-        val samplePastInfo = pastInputNames.firstOrNull()?.let { dSess.inputInfo[it]?.info as? TensorInfo }
-        val numKvHeads = samplePastInfo?.shape?.getOrNull(1)?.takeIf { it > 0 } ?: 3L
-        val headDim = samplePastInfo?.shape?.getOrNull(3)?.takeIf { it > 0 } ?: 64L
-
-        val initialKvTensors = mutableListOf<OnnxTensor>()
-        var prevResult: OrtSession.Result? = null
-        var curEmbeds = promptEmbeds
-        var curSeqLen = promptLen
-        var totalSeqLen = promptLen
-
-        try {
-            for (step in 0 until maxNewTokens) {
-                val stepInputs = LinkedHashMap<String, OnnxTensor>()
-                val ownedThisStep = mutableListOf<OnnxTensor>()
-
-                val embTensor = OnnxTensor.createTensor(
-                    env,
-                    FloatBuffer.wrap(curEmbeds),
-                    longArrayOf(1L, curSeqLen.toLong(), hiddenSize.toLong())
-                )
-                stepInputs["inputs_embeds"] = embTensor
-                ownedThisStep.add(embTensor)
-
-                if (hasAttentionMask) {
-                    val mask = LongArray(totalSeqLen) { 1L }
-                    val maskTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(mask), longArrayOf(1L, totalSeqLen.toLong()))
-                    stepInputs["attention_mask"] = maskTensor
-                    ownedThisStep.add(maskTensor)
-                }
-
-                if (hasPositionIds) {
-                    val pastLen = totalSeqLen - curSeqLen
-                    val pos = LongArray(curSeqLen) { i -> (pastLen + i).toLong() }
-                    val posTensor = OnnxTensor.createTensor(env, LongBuffer.wrap(pos), longArrayOf(1L, curSeqLen.toLong()))
-                    stepInputs["position_ids"] = posTensor
-                    ownedThisStep.add(posTensor)
-                }
-
-                if (step == 0) {
-                    for (pName in pastInputNames) {
-                        val emptyKv = OnnxTensor.createTensor(
-                            env,
-                            FloatBuffer.allocate(0),
-                            longArrayOf(1L, numKvHeads, 0L, headDim)
-                        )
-                        stepInputs[pName] = emptyKv
-                        initialKvTensors.add(emptyKv)
-                    }
-                } else {
-                    val lastRes = prevResult!!
-                    for (pName in pastInputNames) {
-                        val presentName = pName.replaceFirst("past_key_values.", "present.")
-                        val kvTensor = lastRes.get(presentName).get() as OnnxTensor
-                        stepInputs[pName] = kvTensor
-                    }
-                }
-
-                val newResult = dSess.run(stepInputs)
-                ownedThisStep.forEach { runCatching { it.close() } }
-                if (step == 0) {
-                    initialKvTensors.forEach { runCatching { it.close() } }
-                    initialKvTensors.clear()
-                }
-                prevResult?.close()
-                prevResult = newResult
-
-                val logitsTensor = newResult.get("logits").get() as OnnxTensor
-                val lShape = logitsTensor.info.shape
-                val vocabSize = lShape.last().toInt()
-                val fb = logitsTensor.floatBuffer
-                val offset = (curSeqLen - 1) * vocabSize
-                fb.position(offset)
-
-                var bestId = 0
-                var bestScore = Float.NEGATIVE_INFINITY
-                for (v in 0 until vocabSize) {
-                    val score = fb.get()
-                    if (score > bestScore) {
-                        bestScore = score
-                        bestId = v
-                    }
-                }
-
-                val nextToken = bestId.toLong()
-                if (nextToken in eosIds) break
-                generated.add(nextToken)
-
-                val decodedSoFar = tok.decode(generated)
-                if (decodedSoFar.contains('\n') || decodedSoFar.contains('.')) break
-
-                curEmbeds = embedSingleToken(eSess, nextToken, hiddenSize)
-                curSeqLen = 1
-                totalSeqLen += 1
+        val visionEmbeds: FloatArray = imgTensor.use { t ->
+            vSess.run(mapOf(imgInputName to t)).use { res ->
+                val outVal = res.firstOrNull()?.value
+                extractFlatFloats(outVal, imageSeqLen)
             }
-        } finally {
-            initialKvTensors.forEach { runCatching { it.close() } }
-            runCatching { prevResult?.close() }
         }
-        return generated
+
+        val hiddenDim = (visionEmbeds.size / imageSeqLen).coerceAtLeast(1)
+        val promptText = "<|im_start|>user\n<image>$question<|im_end|>\n<|im_start|>assistant\n"
+        val promptIds = tok.encode(promptText)
+        val inputIdsList = ArrayList<Long>(promptIds.size + imageSeqLen + maxNewTokens)
+        var replacedImagePlaceholder = false
+        for (id in promptIds) {
+            if (id == imgTokenId && !replacedImagePlaceholder) {
+                repeat(imageSeqLen) { inputIdsList.add(imgTokenId) }
+                replacedImagePlaceholder = true
+            } else {
+                inputIdsList.add(id)
+            }
+        }
+        if (!replacedImagePlaceholder) {
+            val prefix = ArrayList<Long>(imageSeqLen + promptIds.size)
+            repeat(imageSeqLen) { prefix.add(imgTokenId) }
+            promptIds.forEach { prefix.add(it) }
+            inputIdsList.clear()
+            inputIdsList.addAll(prefix)
+        }
+
+        val generatedIds = ArrayList<Long>(maxNewTokens)
+        val eosIds = tok.eosTokenIds()
+        val recentCounts = HashMap<Long, Int>()
+
+        val embedInName = eSess.inputNames.firstOrNull() ?: "input_ids"
+        val decInputsEmbedName = dSess.inputNames.firstOrNull { it.contains("embeds", ignoreCase = true) } ?: "inputs_embeds"
+        val decMaskName = dSess.inputNames.firstOrNull { it.contains("mask", ignoreCase = true) }
+        val decPosName = dSess.inputNames.firstOrNull { it.contains("position", ignoreCase = true) }
+
+        var currentIds = inputIdsList.toLongArray()
+        var step = 0
+        while (step < maxNewTokens) {
+            val seqLen = currentIds.size
+            val idsTensor = OnnxTensor.createTensor(
+                ortEnv,
+                LongBuffer.wrap(currentIds),
+                longArrayOf(1L, seqLen.toLong())
+            )
+            val tokenEmbeds = idsTensor.use { itId ->
+                eSess.run(mapOf(embedInName to itId)).use { eRes ->
+                    extractFlatFloats(eRes.firstOrNull()?.value, seqLen)
+                }
+            }
+
+            val fusedEmbeds = FloatArray(seqLen * hiddenDim)
+            val vSliceLen = minOf(visionEmbeds.size, imageSeqLen * hiddenDim)
+            System.arraycopy(tokenEmbeds, 0, fusedEmbeds, 0, minOf(fusedEmbeds.size, tokenEmbeds.size))
+            if (step == 0) {
+                val imgPositions = currentIds.indices.filter { currentIds[it] == imgTokenId }
+                val count = minOf(imgPositions.size, vSliceLen / hiddenDim)
+                for (i in 0 until count) {
+                    val dstStart = imgPositions[i] * hiddenDim
+                    val srcStart = i * hiddenDim
+                    if (dstStart + hiddenDim <= fusedEmbeds.size && srcStart + hiddenDim <= visionEmbeds.size) {
+                        System.arraycopy(visionEmbeds, srcStart, fusedEmbeds, dstStart, hiddenDim)
+                    }
+                }
+            }
+
+            val feed = LinkedHashMap<String, OnnxTensor>()
+            val embedsTensor = OnnxTensor.createTensor(
+                ortEnv,
+                FloatBuffer.wrap(fusedEmbeds),
+                longArrayOf(1L, seqLen.toLong(), hiddenDim.toLong())
+            )
+            feed[decInputsEmbedName] = embedsTensor
+
+            val maskTensor = if (decMaskName != null) {
+                OnnxTensor.createTensor(
+                    ortEnv,
+                    LongBuffer.wrap(LongArray(seqLen) { 1L }),
+                    longArrayOf(1L, seqLen.toLong())
+                ).also { feed[decMaskName] = it }
+            } else null
+
+            val posTensor = if (decPosName != null) {
+                val startPos = if (step == 0) 0L else (inputIdsList.size - seqLen).toLong()
+                OnnxTensor.createTensor(
+                    ortEnv,
+                    LongBuffer.wrap(LongArray(seqLen) { idx -> startPos + idx }),
+                    longArrayOf(1L, seqLen.toLong())
+                ).also { feed[decPosName] = it }
+            } else null
+
+            var nextToken = -1L
+            try {
+                dSess.run(feed).use { dRes ->
+                    val logitsOut = dRes.get("logits").orElse(null) ?: dRes.firstOrNull()
+                    val logitsArr = extractLastStepLogits(logitsOut?.value, seqLen)
+                    nextToken = selectNextTokenWithPenalty(logitsArr, recentCounts, eosIds)
+                }
+            } finally {
+                embedsTensor.close()
+                maskTensor?.close()
+                posTensor?.close()
+            }
+
+            if (nextToken < 0L || nextToken in eosIds) break
+            generatedIds.add(nextToken)
+            recentCounts[nextToken] = (recentCounts[nextToken] ?: 0) + 1
+            currentIds = longArrayOf(nextToken)
+            step++
+        }
+
+        return tok.decode(generatedIds)
     }
 
-    private fun preprocessImage(uri: Uri, targetSize: Int): FloatArray? {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-
-        var sample = 1
-        while (bounds.outWidth / sample > targetSize * 2 || bounds.outHeight / sample > targetSize * 2) {
-            sample *= 2
+    private fun selectNextTokenWithPenalty(
+        logits: FloatArray,
+        counts: Map<Long, Int>,
+        eosIds: Set<Long>
+    ): Long {
+        if (logits.isEmpty()) return -1L
+        var bestIdx = -1
+        var bestScore = Float.NEGATIVE_INFINITY
+        for (i in logits.indices) {
+            val id = i.toLong()
+            if (id in eosIds && counts.isEmpty()) continue
+            var score = logits[i]
+            val c = counts[id] ?: 0
+            if (c > 0) {
+                score -= (0.85f * c)
+            }
+            if (score > bestScore) {
+                bestScore = score
+                bestIdx = i
+            }
         }
-        val raw = context.contentResolver.openInputStream(uri)?.use {
-            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply {
-                inSampleSize = sample
-                inPreferredConfig = Bitmap.Config.ARGB_8888
-            })
+        return bestIdx.toLong()
+    }
+
+    private fun extractFlatFloats(value: Any?, expectedSeqLen: Int): FloatArray = when (value) {
+        is Array<*> -> {
+            val out = ArrayList<Float>(expectedSeqLen * 576)
+            fun flatten(node: Any?) {
+                when (node) {
+                    is FloatArray -> for (v in node) out.add(v)
+                    is Array<*> -> for (child in node) flatten(child)
+                }
+            }
+            flatten(value)
+            out.toFloatArray()
+        }
+        is FloatBuffer -> {
+            val copy = FloatArray(value.remaining())
+            value.duplicate().get(copy)
+            copy
+        }
+        else -> FloatArray(0)
+    }
+
+    private fun extractLastStepLogits(value: Any?, seqLen: Int): FloatArray = when (value) {
+        is Array<*> -> {
+            val batch0 = value.firstOrNull() as? Array<*>
+            val lastIdx = ((batch0?.size ?: 1) - 1).coerceAtLeast(0)
+            (batch0?.getOrNull(lastIdx) as? FloatArray) ?: FloatArray(0)
+        }
+        else -> FloatArray(0)
+    }
+
+    private fun loadAspectPaddedChw(uri: Uri): FloatArray? {
+        val rawBitmap = context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream)
         } ?: return null
 
-        val rot = readExifRotation(uri)
-        val oriented = if (rot != 0) {
-            val m = Matrix().apply { postRotate(rot.toFloat()) }
-            Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true).also { raw.recycle() }
-        } else raw
+        val rotDeg = readExifRotation(uri)
+        val oriented = if (rotDeg != 0) {
+            val m = Matrix().apply { postRotate(rotDeg.toFloat()) }
+            Bitmap.createBitmap(rawBitmap, 0, 0, rawBitmap.width, rawBitmap.height, m, true).also {
+                if (it != rawBitmap) rawBitmap.recycle()
+            }
+        } else rawBitmap
 
-        val scaled = Bitmap.createScaledBitmap(oriented, targetSize, targetSize, true)
-        if (scaled !== oriented) oriented.recycle()
+        val srcW = oriented.width.coerceAtLeast(1)
+        val srcH = oriented.height.coerceAtLeast(1)
+        val scale = minOf(imgSize.toFloat() / srcW, imgSize.toFloat() / srcH)
+        val scaledW = (srcW * scale).toInt().coerceIn(1, imgSize)
+        val scaledH = (srcH * scale).toInt().coerceIn(1, imgSize)
+
+        val resized = Bitmap.createScaledBitmap(oriented, scaledW, scaledH, true)
+        if (resized != oriented) oriented.recycle()
+
+        val canvasBitmap = Bitmap.createBitmap(imgSize, imgSize, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(canvasBitmap)
+        canvas.drawColor(Color.rgb(128, 128, 128))
+        val dx = ((imgSize - scaledW) / 2f)
+        val dy = ((imgSize - scaledH) / 2f)
+        canvas.drawBitmap(resized, dx, dy, null)
+        resized.recycle()
 
         return try {
-            val pixels = IntArray(targetSize * targetSize)
-            scaled.getPixels(pixels, 0, targetSize, 0, 0, targetSize, targetSize)
-            val planeSize = targetSize * targetSize
-            val chw = FloatArray(3 * planeSize)
-            for (i in 0 until planeSize) {
+            val totalPixels = imgSize * imgSize
+            val pixels = IntArray(totalPixels)
+            canvasBitmap.getPixels(pixels, 0, imgSize, 0, 0, imgSize, imgSize)
+            val chw = FloatArray(3 * totalPixels)
+            for (i in 0 until totalPixels) {
                 val px = pixels[i]
                 val r = ((px shr 16) and 0xFF) / 255.0f
                 val g = ((px shr 8) and 0xFF) / 255.0f
                 val b = (px and 0xFF) / 255.0f
                 chw[i] = (r - 0.5f) / 0.5f
-                chw[planeSize + i] = (g - 0.5f) / 0.5f
-                chw[2 * planeSize + i] = (b - 0.5f) / 0.5f
+                chw[totalPixels + i] = (g - 0.5f) / 0.5f
+                chw[2 * totalPixels + i] = (b - 0.5f) / 0.5f
             }
             chw
         } finally {
-            scaled.recycle()
+            canvasBitmap.recycle()
         }
     }
 
@@ -375,15 +357,11 @@ class SmolVlmOnnxEngine(
         }.getOrDefault(0)
     }
 
-    private fun cleanObjectPhrase(raw: String): String = raw
-        .replace(Regex("^(this is |it is |the main object is |there is |a |an |the )", RegexOption.IGNORE_CASE), "")
-        .replace(Regex("[^a-zA-Z0-9\\s-]"), " ")
+    private fun cleanRawVlmOutput(raw: String): String = raw
+        .replace(Regex("<\\|im_start\\|>|<\\|im_end\\|>|<image>|<end_of_utterance>"), " ")
         .replace(Regex("\\s+"), " ")
         .trim()
-        .split(" ")
-        .filter { it.isNotBlank() }
-        .take(3)
-        .joinToString(" ")
+        .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
 
     fun close() {
         runCatching { visionSession?.close() }
@@ -393,5 +371,6 @@ class SmolVlmOnnxEngine(
         embedSession = null
         decoderSession = null
         tokenizer = null
+        loadedDirPath = null
     }
 }
