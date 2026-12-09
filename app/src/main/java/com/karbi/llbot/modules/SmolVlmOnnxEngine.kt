@@ -363,6 +363,52 @@ class SmolVlmOnnxEngine(
         .trim()
         .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
 
+
+    private fun buildPixelAttentionMaskTensor(
+        env: OrtEnvironment,
+        session: OrtSession,
+        height: Int,
+        width: Int
+    ): OnnxTensor? {
+        val maskName = session.inputNames.firstOrNull { it.contains("attention_mask", ignoreCase = true) }
+            ?: return null
+        val info = session.inputInfo[maskName]?.info as? TensorInfo
+        val shape = info?.shape
+        val dims: LongArray = if (shape != null && shape.isNotEmpty()) {
+            LongArray(shape.size) { idx ->
+                val d = shape[idx]
+                when {
+                    d > 0L -> d
+                    idx == 0 -> 1L
+                    idx == shape.size - 1 -> width.toLong()
+                    idx == shape.size - 2 -> height.toLong()
+                    else -> 1L
+                }
+            }
+        } else {
+            longArrayOf(1L, 1L, height.toLong(), width.toLong())
+        }
+        val total = dims.fold(1L) { acc, v -> acc * v }.toInt().coerceAtLeast(1)
+        return when (info?.type) {
+            OnnxJavaType.FLOAT -> {
+                val arr = FloatArray(total) { 1.0f }
+                OnnxTensor.createTensor(env, java.nio.FloatBuffer.wrap(arr), dims)
+            }
+            OnnxJavaType.INT32 -> {
+                val arr = IntArray(total) { 1 }
+                OnnxTensor.createTensor(env, java.nio.IntBuffer.wrap(arr), dims)
+            }
+            OnnxJavaType.BOOL -> {
+                val arr = BooleanArray(total) { true }
+                OnnxTensor.createTensor(env, java.nio.ByteBuffer.wrap(ByteArray(total) { 1 }).asReadOnlyBuffer(), dims)
+            }
+            else -> {
+                val arr = LongArray(total) { 1L }
+                OnnxTensor.createTensor(env, java.nio.LongBuffer.wrap(arr), dims)
+            }
+        }
+    }
+
     fun close() {
         runCatching { visionSession?.close() }
         runCatching { embedSession?.close() }
