@@ -139,13 +139,13 @@ class SmolVlmOnnxEngine(
                             if (mName != null) put(mName, maskTensor)
                         }
                     }
-                    vSess.run(vInputs)
+                    vSess.run(vInputs).use { res ->
+                        val outVal = res.firstOrNull()?.value
+                        extractFlatFloats(outVal, imageSeqLen)
+                    }
                 } finally {
                     maskTensor?.close()
                 }
-            }.use { res ->
-                val outVal = res.firstOrNull()?.value
-                extractFlatFloats(outVal, imageSeqLen)
             }
         }
 
