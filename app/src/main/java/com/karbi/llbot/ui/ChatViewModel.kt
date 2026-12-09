@@ -217,7 +217,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 val (baseReply, disclaimer) = resolveKarbiTranslation(trimmed, InputLanguage.ENGLISH)
                 val indicLine = translateOffline("[IndicTrans2 ${activePair.srcLang} -> ${activePair.tgtLang}] $trimmed", InputLanguage.ENGLISH).karbiText.trim()
                 val (primaryOut, secondaryOut, tagOut) = when (activePair) {
-                    IndicPairMode.EN_TO_KARBI_INDIC -> Triple(
+                    IndicPairMode.EN_TO_AS -> Triple(
                         baseReply.karbiText,
                         buildString {
                             append(baseReply.englishGloss)
@@ -225,7 +225,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         },
                         "EN -> Karbi + ${activePair.tgtLang}"
                     )
-                    IndicPairMode.INDIC_TO_INDIC -> Triple(
+                    IndicPairMode.AS_TO_BRX -> Triple(
                         if (indicLine.isNotBlank()) indicLine else baseReply.karbiText,
                         "${activePair.srcLang} -> ${activePair.tgtLang}",
                         "${activePair.srcLang} -> ${activePair.tgtLang}"
@@ -254,16 +254,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
             }
             return
-            appendChatMessage(
-                ChatMessage(
-                    id = "msg_${System.currentTimeMillis()}_bot",
-                    isUser = false,
-                    primaryText = "${reply.karbiText}$karbiPart".trim()
-                )
-            )
-            return
-        }
-
         val lang = detector.detect(trimmed)
         val userMsg = ChatMessage(UUID.randomUUID().toString(), true, trimmed, detectedTag = lang.name)
         _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
@@ -612,3 +602,5 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         englishTts.shutdown()
         voice.shutdown()
     }
+}
+}
