@@ -252,8 +252,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 secondaryText = secondary,
                 detectedTag = "${lang.name} -> Karbi",
                 trace = reply.trace,
-                sideLangLabel = reply.sideLangLabel,
-                sideTranslation = reply.sideTranslation,
                 disclaimer = disclaimer
             )
             _uiState.update {
@@ -535,8 +533,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                             secondaryText = if (o.isNull("secondaryText")) null else o.optString("secondaryText"),
                             detectedTag = if (o.isNull("detectedTag")) null else o.optString("detectedTag"),
                             trace = trace,
-                            sideLangLabel = if (o.isNull("sideLangLabel")) null else o.optString("sideLangLabel"),
-                            sideTranslation = if (o.isNull("sideTranslation")) null else o.optString("sideTranslation"),
                         )
                     )
                 }
