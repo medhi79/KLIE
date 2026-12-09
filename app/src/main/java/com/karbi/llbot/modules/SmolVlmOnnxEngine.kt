@@ -177,6 +177,18 @@ class SmolVlmOnnxEngine(
         val decMaskName = dSess.inputNames.firstOrNull { it.contains("mask", ignoreCase = true) }
         val decPosName = dSess.inputNames.firstOrNull { it.contains("position", ignoreCase = true) }
 
+                val existingImgSlots = inputIdsList.count { it == imgTokenId }
+        val targetImgSlots = if (visionEmbeds.isNotEmpty() && imageSeqLen > 1) imageSeqLen else existingImgSlots
+        if (imgTokenId != null && visionEmbeds.isNotEmpty() && targetImgSlots > existingImgSlots) {
+            val firstIdx = inputIdsList.indexOf(imgTokenId)
+            val neededExtra = targetImgSlots - existingImgSlots
+            if (firstIdx >= 0) {
+                repeat(neededExtra) { inputIdsList.add(firstIdx, imgTokenId) }
+            } else {
+                val insertAt = if (inputIdsList.size > 2) 2 else inputIdsList.size
+                repeat(targetImgSlots) { idx -> inputIdsList.add(insertAt + idx, imgTokenId) }
+            }
+        }
         var currentIds = inputIdsList.toLongArray()
         var step = 0
         while (step < maxNewTokens) {
@@ -211,7 +223,7 @@ class SmolVlmOnnxEngine(
             val embedsTensor = OnnxTensor.createTensor(
                 ortEnv,
                 FloatBuffer.wrap(fusedEmbeds),
-                longArrayOf(1L, seqLen.toLong(), hiddenDim.toLong())
+                longArrayOf(1L, currentIds.size.toLong(), hiddenDim.toLong())
             )
             feed[decInputsEmbedName] = embedsTensor
 

@@ -211,12 +211,50 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
         val activePair = effectiveIndicPair()
         if (activePair != null) {
-            val pairedPrompt = "[IndicTrans2 ${activePair.srcLang} -> ${activePair.tgtLang}] $trimmed"
-            val reply = translateOffline(pairedPrompt, InputLanguage.ENGLISH)
-            val karbiPart = if (activePair == IndicPairMode.AS_TO_EN_KARBI) {
-                val kReply = translateOffline(trimmed, InputLanguage.ENGLISH)
-                "\nKarbi (mjw_Latn): ${kReply.karbiText}"
-            } else {
+            val userMsg = ChatMessage(UUID.randomUUID().toString(), true, trimmed, detectedTag = activePair.srcLang)
+            _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
+            viewModelScope.launch {
+                val (baseReply, disclaimer) = resolveKarbiTranslation(trimmed, InputLanguage.ENGLISH)
+                val indicLine = translateOffline("[IndicTrans2 ${activePair.srcLang} -> ${activePair.tgtLang}] $trimmed", InputLanguage.ENGLISH).karbiText.trim()
+                val (primaryOut, secondaryOut, tagOut) = when (activePair) {
+                    IndicPairMode.EN_TO_KARBI_INDIC -> Triple(
+                        baseReply.karbiText,
+                        buildString {
+                            append(baseReply.englishGloss)
+                            if (indicLine.isNotBlank()) append("\n${activePair.tgtLang}: $indicLine")
+                        },
+                        "EN -> Karbi + ${activePair.tgtLang}"
+                    )
+                    IndicPairMode.INDIC_TO_INDIC -> Triple(
+                        if (indicLine.isNotBlank()) indicLine else baseReply.karbiText,
+                        "${activePair.srcLang} -> ${activePair.tgtLang}",
+                        "${activePair.srcLang} -> ${activePair.tgtLang}"
+                    )
+                    IndicPairMode.AS_TO_EN_KARBI -> {
+                        val enOut = translateOffline("[IndicTrans2 ${activePair.srcLang} -> eng_Latn] $trimmed", InputLanguage.ENGLISH).karbiText.trim()
+                        Triple(
+                            baseReply.karbiText,
+                            buildString {
+                                if (enOut.isNotBlank()) append("English: $enOut\n")
+                                append("Karbi (mjw_Latn): ${baseReply.karbiText}")
+                            },
+                            "${activePair.srcLang} -> EN + Karbi"
+                        )
+                    }
+                }
+                val botMsg = ChatMessage(
+                    id = UUID.randomUUID().toString(),
+                    isUser = false,
+                    primaryText = primaryOut,
+                    secondaryText = secondaryOut,
+                    detectedTag = tagOut,
+                    trace = baseReply.trace,
+                    disclaimer = disclaimer
+                )
+                _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
+            }
+            return
+        } else {
                 ""
             }
             appendChatMessage(
