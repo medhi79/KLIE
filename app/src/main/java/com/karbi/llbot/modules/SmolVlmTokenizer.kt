@@ -19,9 +19,28 @@ class SmolVlmTokenizer(tokenizerFile: File) {
     )
 
     init {
-        val maps = buildByteMaps()
-        byteEncoder = maps.first
-        byteDecoder = maps.second
+        val bs = ArrayList<Int>(256)
+        for (b in 33..126) bs.add(b)
+        for (b in 161..172) bs.add(b)
+        for (b in 174..255) bs.add(b)
+        val cs = ArrayList<Int>(bs)
+        var n = 0
+        for (b in 0..255) {
+            if (b !in bs) {
+                bs.add(b)
+                cs.add(256 + n)
+                n++
+            }
+        }
+        val enc = HashMap<Int, Char>(256)
+        val dec = HashMap<Char, Byte>(256)
+        for (i in bs.indices) {
+            val ch = cs[i].toChar()
+            enc[bs[i]] = ch
+            dec[ch] = bs[i].toByte()
+        }
+        byteEncoder = enc
+        byteDecoder = dec
 
         val root = JSONObject(tokenizerFile.readText(Charsets.UTF_8))
         val modelObj = root.getJSONObject("model")
@@ -163,29 +182,5 @@ class SmolVlmTokenizer(tokenizerFile: File) {
         }
         if (bpeCache.size < 4096) bpeCache[token] = word
         return word
-    }
-
-    private fun buildByteMaps(): Pair, Map<Char, Byte>> {
-        val bs = ArrayList<Int>(256)
-        for (b in 33..126) bs.add(b)
-        for (b in 161..172) bs.add(b)
-        for (b in 174..255) bs.add(b)
-        val cs = ArrayList<Int>(bs)
-        var n = 0
-        for (b in 0..255) {
-            if (b !in bs) {
-                bs.add(b)
-                cs.add(256 + n)
-                n++
-            }
-        }
-        val enc = HashMap<Int, Char>(256)
-        val dec = HashMap<Char, Byte>(256)
-        for (i in bs.indices) {
-            val ch = cs[i].toChar()
-            enc[bs[i]] = ch
-            dec[ch] = bs[i].toByte()
-        }
-        return Pair(enc, dec)
     }
 }
