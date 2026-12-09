@@ -241,6 +241,14 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                             "${activePair.srcLang} -> EN + Karbi"
                         )
                     }
+            else -> {
+                val pairOut = translateOffline("[IndicTrans2 ${activePair.srcLang} -> ${activePair.tgtLang}] $trimmed", InputLanguage.ENGLISH).karbiText.trim()
+                Triple(
+                    if (pairOut.isNotBlank()) pairOut else baseReply.karbiText,
+                    baseReply.karbiText,
+                    "${activePair.srcLang} -> ${activePair.tgtLang}"
+                )
+            }
                 }
                 val botMsg = ChatMessage(
                     id = UUID.randomUUID().toString(),
