@@ -210,12 +210,11 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         if (cleaned.isEmpty()) return
         val activePair = effectiveIndicPair()
         if (activePair != null) {
-            val pairedPrompt = "[IndicTrans2 ${activePair.srcLang} -> ${activePair.tgtLang}] $cleaned"
+            val pairedPrompt = "[IndicTrans2 ${activePair.srcLang} -> ${activePair.tgtLang}] $trimmed"
             val reply = translateOffline(pairedPrompt, InputLanguage.ENGLISH)
             val karbiCompanion = if (activePair == IndicPairMode.AS_TO_EN_KARBI) {
-                val kReply = translateOffline(cleaned, InputLanguage.ENGLISH)
-                "
-Karbi (mjw_Latn): ${kReply.karbiText}"
+                val kReply = translateOffline(trimmed, InputLanguage.ENGLISH)
+                "\nKarbi (mjw_Latn): ${kReply.karbiText}"
             } else {
                 ""
             }
@@ -228,8 +227,6 @@ Karbi (mjw_Latn): ${kReply.karbiText}"
             )
             return
         }
-        val trimmed = input.trim()
-        if (trimmed.isEmpty()) return
         val lang = detector.detect(trimmed)
         val userMsg = ChatMessage(UUID.randomUUID().toString(), true, trimmed, detectedTag = lang.name)
         _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
