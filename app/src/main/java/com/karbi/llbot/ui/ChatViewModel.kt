@@ -254,6 +254,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
             }
             return
+        }
         val lang = detector.detect(trimmed)
         val userMsg = ChatMessage(UUID.randomUUID().toString(), true, trimmed, detectedTag = lang.name)
         _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
@@ -602,5 +603,4 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         englishTts.shutdown()
         voice.shutdown()
     }
-}
 }
