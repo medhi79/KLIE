@@ -254,9 +254,6 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
             }
             return
-        } else {
-                ""
-            }
             appendChatMessage(
                 ChatMessage(
                     id = "msg_${System.currentTimeMillis()}_bot",
