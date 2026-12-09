@@ -220,8 +220,8 @@ class SmolVlmOnnxEngine(
             var nextToken = -1L
             try {
                 dSess.run(feed).use { dRes ->
-                    val logitsOut = dRes.get("logits").orElse(null) ?: dRes.firstOrNull()
-                    val logitsArr = extractLastStepLogits(logitsOut?.value, seqLen)
+                    val logitsVal = dRes.get("logits").orElse(null)?.value ?: dRes.firstOrNull()?.value
+                    val logitsArr = extractLastStepLogits(logitsVal, seqLen)
                     nextToken = selectNextTokenWithPenalty(logitsArr, recentCounts, eosIds)
                 }
             } finally {
