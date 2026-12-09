@@ -44,12 +44,24 @@ data class ChatUiState(
     val isDarkMode: Boolean = false,
     val appTheme: AppTheme = AppTheme.KARBI_HILLS,
     val hybridSmartEnglishEnabled: Boolean = false,
+    val indicMultilingualEnabled: Boolean = false,
+    val indicPairMode: IndicPairMode = IndicPairMode.AS_TO_EN_KARBI,
     val geminiApiKey: String = "",
     val sideLanguage: SideLanguage = SideLanguage.OFF,
     val indicTransUrl: String = "https://medhi79-klie-indictrans2.hf.space/translate",
     val sideOfflineOnly: Boolean = false,
     val activeScenario: String = "Free Chat"
 )
+
+
+enum class IndicPairMode(val label: String, val srcLang: String, val tgtLang: String) {
+    AS_TO_EN_KARBI("Assamese -> English + Karbi", "asm_Beng", "eng_Latn"),
+    EN_TO_AS("English -> Assamese", "eng_Latn", "asm_Beng"),
+    HI_TO_EN("Hindi -> English", "hin_Deva", "eng_Latn"),
+    EN_TO_HI("English -> Hindi", "eng_Latn", "hin_Deva"),
+    AS_TO_BRX("Assamese -> Bodo", "asm_Beng", "brx_Deva"),
+    BRX_TO_AS("Bodo -> Assamese", "brx_Deva", "asm_Beng")
+}
 
 class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("karbi_llbot_prefs", Context.MODE_PRIVATE)
@@ -249,6 +261,15 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             saveHistory(updated)
             state.copy(messages = updated)
         }
+    }
+
+
+    fun setIndicMultilingualEnabled(enabled: Boolean) {
+        _uiState.update { it.copy(indicMultilingualEnabled = enabled) }
+    }
+
+    fun setIndicPairMode(mode: IndicPairMode) {
+        _uiState.update { it.copy(indicPairMode = mode, indicMultilingualEnabled = true) }
     }
 
     fun scanImage(imageUri: Uri, isObjectMode: Boolean = false, customPrompt: String? = null) {

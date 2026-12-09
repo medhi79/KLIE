@@ -90,22 +90,25 @@ fun KlieCameraScreen(
         if (!hasCameraPermission) return@LaunchedEffect
         val mainExecutor = ContextCompat.getMainExecutor(context)
         val providerFuture = ProcessCameraProvider.getInstance(context)
-        providerFuture.addListener(Runnable {
+        providerFuture.addListener(
+            {
                 runCatching {
-                val provider = providerFuture.get()
-                previewUseCase.setSurfaceProvider(pv.surfaceProvider)
-                val selector = CameraSelector.Builder()
-                    .requireLensFacing(lensFacing)
-                    .build()
-                provider.unbindAll()
-                cameraRef = provider.bindToLifecycle(
-                    lifecycleOwner,
-                    selector,
-                    previewUseCase,
-                    imageCapture
-                )
-            }
-        }, mainExecutor)
+                    val provider = providerFuture.get()
+                    previewUseCase.setSurfaceProvider(pv.surfaceProvider)
+                    val selector = CameraSelector.Builder()
+                        .requireLensFacing(lensFacing)
+                        .build()
+                    provider.unbindAll()
+                    cameraRef = provider.bindToLifecycle(
+                        lifecycleOwner,
+                        selector,
+                        previewUseCase,
+                        imageCapture
+                    )
+                }
+            },
+            mainExecutor
+        )
     }
 
     fun capturePhoto() {
@@ -182,6 +185,7 @@ fun KlieCameraScreen(
             }
         }
 
+        // Top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -247,12 +251,14 @@ fun KlieCameraScreen(
             }
         }
 
+        // Bottom controls lifted cleanly above phone home / navigation button area
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .background(Color.Black.copy(alpha = 0.72f))
+                .padding(bottom = 56.dp)
+                .background(Color.Black.copy(alpha = 0.78f))
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
