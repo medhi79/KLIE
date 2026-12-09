@@ -283,17 +283,17 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         ChatMessage(
                             id = "msg_${System.currentTimeMillis()}_b",
                             isUser = false,
-                            primaryText = karbiResult.primaryText,
+                            primaryText = karbiResult.karbiText,
                             secondaryText = "$vlmText (${result.detail})",
-                            detectedTag = karbiResult.detectedTag,
+                            detectedTag = "SmolVLM-256M",
                             trace = karbiResult.trace,
-                            sideLangLabel = karbiResult.sideLangLabel,
-                            sideTranslation = karbiResult.sideTranslation,
+                            
+                            
                             disclaimer = karbiResult.disclaimer
                         )
                     )
                     if (_uiState.value.voiceEnabled) {
-                        speakText(karbiResult.primaryText)
+                        speakText(karbiResult.karbiText)
                     }
                 }
                 is com.karbi.llbot.modules.VisionScanResult.Failure -> {
