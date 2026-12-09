@@ -90,8 +90,8 @@ fun KlieCameraScreen(
         if (!hasCameraPermission) return@LaunchedEffect
         val mainExecutor = ContextCompat.getMainExecutor(context)
         val providerFuture = ProcessCameraProvider.getInstance(context)
-        providerFuture.addListener({
-            runCatching {
+        providerFuture.addListener(Runnable {
+                runCatching {
                 val provider = providerFuture.get()
                 previewUseCase.setSurfaceProvider(pv.surfaceProvider)
                 val selector = CameraSelector.Builder()
