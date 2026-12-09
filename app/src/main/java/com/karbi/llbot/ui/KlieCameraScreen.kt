@@ -28,11 +28,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.io.File
 
 @Composable
@@ -44,6 +44,7 @@ fun KlieCameraScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -61,6 +62,7 @@ fun KlieCameraScreen(
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
             .build()
     }
+    val previewUseCase = remember { Preview.Builder().build() }
     var cameraRef by remember { mutableStateOf<Camera?>(null) }
     var previewViewRef by remember { mutableStateOf<PreviewView?>(null) }
 
@@ -81,6 +83,29 @@ fun KlieCameraScreen(
 
     LaunchedEffect(flashMode) {
         imageCapture.flashMode = flashMode
+    }
+
+    LaunchedEffect(hasCameraPermission, lensFacing, lifecycleOwner, previewViewRef) {
+        val pv = previewViewRef ?: return@LaunchedEffect
+        if (!hasCameraPermission) return@LaunchedEffect
+        val mainExecutor = ContextCompat.getMainExecutor(context)
+        val providerFuture = ProcessCameraProvider.getInstance(context)
+        providerFuture.addListener({
+            runCatching {
+                val provider = providerFuture.get()
+                previewUseCase.setSurfaceProvider(pv.surfaceProvider)
+                val selector = CameraSelector.Builder()
+                    .requireLensFacing(lensFacing)
+                    .build()
+                provider.unbindAll()
+                cameraRef = provider.bindToLifecycle(
+                    lifecycleOwner,
+                    selector,
+                    previewUseCase,
+                    imageCapture
+                )
+            }
+        }, mainExecutor)
     }
 
     fun capturePhoto() {
@@ -124,48 +149,7 @@ fun KlieCameraScreen(
                     PreviewView(ctx).apply {
                         scaleType = PreviewView.ScaleType.FILL_CENTER
                         previewViewRef = this
-                        val providerFuture = ProcessCameraProvider.getInstance(ctx)
-                        providerFuture.addListener({
-                            val provider = providerFuture.get()
-                            val preview = Preview.Builder().build().also {
-                                it.setSurfaceProvider(surfaceProvider)
-                            }
-                            val selector = CameraSelector.Builder()
-                                .requireLensFacing(lensFacing)
-                                .build()
-                            runCatching {
-                                provider.unbindAll()
-                                cameraRef = provider.bindToLifecycle(
-                                    lifecycleOwner,
-                                    selector,
-                                    preview,
-                                    imageCapture
-                                )
-                            }
-                        }, ContextCompat.getMainExecutor(ctx))
                     }
-                },
-                update = { view ->
-                    previewViewRef = view
-                    val providerFuture = ProcessCameraProvider.getInstance(context)
-                    providerFuture.addListener({
-                        val provider = providerFuture.get()
-                        val preview = Preview.Builder().build().also {
-                            it.setSurfaceProvider(view.surfaceProvider)
-                        }
-                        val selector = CameraSelector.Builder()
-                            .requireLensFacing(lensFacing)
-                            .build()
-                        runCatching {
-                            provider.unbindAll()
-                            cameraRef = provider.bindToLifecycle(
-                                lifecycleOwner,
-                                selector,
-                                preview,
-                                imageCapture
-                            )
-                        }
-                    }, ContextCompat.getMainExecutor(context))
                 },
                 modifier = Modifier
                     .fillMaxSize()
@@ -173,8 +157,7 @@ fun KlieCameraScreen(
                         detectTapGestures { offset ->
                             val pv = previewViewRef ?: return@detectTapGestures
                             val cam = cameraRef ?: return@detectTapGestures
-                            val factory = pv.meteringPointFactory
-                            val pt = factory.createPoint(offset.x, offset.y)
+                            val pt = pv.meteringPointFactory.createPoint(offset.x, offset.y)
                             val action = FocusMeteringAction.Builder(pt).build()
                             runCatching { cam.cameraControl.startFocusAndMetering(action) }
                         }
@@ -199,7 +182,6 @@ fun KlieCameraScreen(
             }
         }
 
-        // Top controls: Close, Flash, Flip
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -228,10 +210,10 @@ fun KlieCameraScreen(
             )
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                val (flashIcon, flashDesc) = when (flashMode) {
-                    ImageCapture.FLASH_MODE_ON -> Icons.Default.FlashOn to "Flash On"
-                    ImageCapture.FLASH_MODE_OFF -> Icons.Default.FlashOff to "Flash Off"
-                    else -> Icons.Default.FlashAuto to "Flash Auto"
+                val flashIcon = when (flashMode) {
+                    ImageCapture.FLASH_MODE_ON -> Icons.Default.FlashOn
+                    ImageCapture.FLASH_MODE_OFF -> Icons.Default.FlashOff
+                    else -> Icons.Default.FlashAuto
                 }
                 IconButton(
                     onClick = {
@@ -245,7 +227,7 @@ fun KlieCameraScreen(
                         .size(42.dp)
                         .background(Color.Black.copy(alpha = 0.55f), CircleShape)
                 ) {
-                    Icon(flashIcon, contentDescription = flashDesc, tint = Color.White)
+                    Icon(flashIcon, contentDescription = "Flash Mode", tint = Color.White)
                 }
 
                 IconButton(
@@ -265,7 +247,6 @@ fun KlieCameraScreen(
             }
         }
 
-        // Bottom control panel: Mode switch, optional VQA prompt, Gallery, Shutter
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
