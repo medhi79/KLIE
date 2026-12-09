@@ -57,7 +57,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val correctionStore = UserCorrectionStore(application)
     private val sleepConsolidator = SleepConsolidator(application)
     private val grammarFallback = EnglishKarbiGrammarEngine()
+
     private val mlKitVision = MlKitVisionHelper(application)
+    private val smolVlmManager = SmolVlmModelManager(application)
+    val smolVlmState: StateFlow<SmolVlmDownloadState> = smolVlmManager.state
+    private val smolVlmEngine = SmolVlmOnnxEngine(application, smolVlmManager)
+    private val geminiVision = GeminiVisionHelper(application)
 
     private val detector = InputLanguageDetector(repo)
     private val offlineParser = EnglishAnalyzer(repo)
@@ -129,7 +134,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         id = "welcome",
         isUser = false,
         primaryText = "Kárdom! Neli KLIE.",
-        secondaryText = "Loaded ${repo.tier1Lexicon.size} Tier-1 words, ${repo.verifiedSentences.size} verified sentences & ${repo.klieTemplates.size} templates. Type, speak, or tap Camera for offline OCR/object translation."
+        secondaryText = "Loaded ${repo.tier1Lexicon.size} Tier-1 words, ${repo.verifiedSentences.size} verified sentences & ${repo.klieTemplates.size} templates. Type, speak, or tap Camera for Text OCR or Object Scan."
     )
 
     private fun lookupLexiconWord(englishWord: String): String? {
@@ -228,18 +233,33 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun scanImage(imageUri: Uri) {
-        val label = imageUri.lastPathSegment ?: "photo"
-        val userMsg = ChatMessage(UUID.randomUUID().toString(), true, "Visual Scan ($label)", detectedTag = "IMAGE")
+    fun scanImage(imageUri: Uri, isObjectMode: Boolean) {
+        val fileLabel = imageUri.lastPathSegment ?: "photo"
+        val modeTag = if (isObjectMode) "Scan Object" else "Scan Text (OCR)"
+        val userMsg = ChatMessage(UUID.randomUUID().toString(), true, "$modeTag ($fileLabel)", detectedTag = "IMAGE")
         _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
 
         viewModelScope.launch {
-            when (val res = mlKitVision.analyzeImage(imageUri)) {
-                is MlKitScanResult.Failure -> {
-                    val errMsg = ChatMessage(UUID.randomUUID().toString(), false, "Unable to read image.", res.reason)
+            val res: VisionScanResult = if (!isObjectMode) {
+                mlKitVision.scanTextOnly(imageUri)
+            } else {
+                val st = _uiState.value
+                when {
+                    smolVlmManager.isReady() -> smolVlmEngine.identifyObject(imageUri)
+                    st.hybridSmartEnglishEnabled && st.geminiApiKey.isNotBlank() ->
+                        geminiVision.identifyObject(imageUri, st.geminiApiKey)
+                    else -> VisionScanResult.Failure(
+                        "SmolVLM-256M (~182 MB) is not downloaded yet. Open Menu (≡) → Languages, Models & Voices to download it for offline Object Scan, or enable Hybrid Smart English."
+                    )
+                }
+            }
+
+            when (res) {
+                is VisionScanResult.Failure -> {
+                    val errMsg = ChatMessage(UUID.randomUUID().toString(), false, "Unable to scan image.", res.reason)
                     _uiState.update { val u = it.messages + errMsg; saveHistory(u); it.copy(messages = u) }
                 }
-                is MlKitScanResult.Success -> {
+                is VisionScanResult.Success -> {
                     val (reply, disclaimer) = resolveKarbiTranslation(res.detectedEnglish, InputLanguage.ENGLISH)
                     val activeSide = _uiState.value.sideLanguage
                     val sideOut = if (activeSide != SideLanguage.OFF) {
@@ -331,7 +351,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             msg.detectedTag != InputLanguage.KARBI.name
         } else {
             _uiState.value.languageMode == LanguageMode.ENGLISH_PROMPT ||
-                text.startsWith("Unable to") || text.startsWith("Visual Scan")
+                text.startsWith("Unable to") || text.startsWith("Scan ")
         }
         if (isEnglish) speakEnglishNative(text) else speakKarbi(text)
     }
@@ -410,6 +430,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     fun toggleVoice() = _uiState.update { it.copy(voiceEnabled = !it.voiceEnabled) }
 
+    fun downloadSmolVlmModel() { viewModelScope.launch { smolVlmManager.downloadAll() } }
+    fun deleteSmolVlmModel() { smolVlmEngine.close(); smolVlmManager.deleteModel() }
     fun downloadParadeeVoice() { viewModelScope.launch { voiceManager.downloadParadee(); voice.reloadParadee() } }
     fun deleteParadeeVoice() { voice.unloadParadee(); voiceManager.deleteParadee() }
     fun downloadIndicTinyAsVoice() { viewModelScope.launch { voiceManager.downloadIndicTinyAs(); voice.reloadIndicTinyAs() } }
@@ -476,6 +498,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        smolVlmEngine.close()
         mlKitVision.close()
         englishTts.shutdown()
         voice.shutdown()

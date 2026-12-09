@@ -11,17 +11,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.karbi.llbot.model.SideLanguage
 import com.karbi.llbot.modules.OnnxDownloadState
+import com.karbi.llbot.modules.SmolVlmDownloadState
 import com.karbi.llbot.voice.VoiceDownloadState
 import kotlin.math.abs
 
 @Composable
 internal fun ModelSettingsDialog(
     state: ChatUiState,
+    smolVlmState: SmolVlmDownloadState,
     onnxState: OnnxDownloadState,
     paradeeState: VoiceDownloadState,
     indicTinyAsState: VoiceDownloadState,
     onDismiss: () -> Unit,
     onSaveSideLang: (SideLanguage, String, Boolean) -> Unit,
+    onDownloadSmolVlm: () -> Unit,
+    onRequestRemoveSmolVlm: () -> Unit,
     onDownloadOnnx: () -> Unit,
     onRequestRemoveOnnx: () -> Unit,
     onDownloadParadee: () -> Unit,
@@ -45,7 +49,7 @@ internal fun ModelSettingsDialog(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    "English → Karbi always uses KLIE's offline verified & grammar engine (Camera OCR/Object Scan is bundled offline via ML Kit). Pick one optional companion language:",
+                    "English → Karbi always uses KLIE's offline verified & grammar engine (Text OCR is bundled offline via ML Kit). Pick one optional companion language:",
                     style = MaterialTheme.typography.bodySmall
                 )
                 SideLanguage.entries.forEach { lang ->
@@ -77,6 +81,27 @@ internal fun ModelSettingsDialog(
                         }
                     )
                 }
+
+                HorizontalDivider(thickness = 0.5.dp)
+                Text("Offline Object Scan Vision (Optional)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                when (smolVlmState) {
+                    is SmolVlmDownloadState.NotDownloaded -> Button(onClick = onDownloadSmolVlm, modifier = Modifier.fillMaxWidth()) {
+                        Text("Download SmolVLM-256M Vision (~182 MB)")
+                    }
+                    is SmolVlmDownloadState.Downloading -> {
+                        Text(
+                            "Downloading ${smolVlmState.currentFile}: ${smolVlmState.percent}% (${smolVlmState.downloadedMb}/${smolVlmState.totalMb} MB)",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        LinearProgressIndicator(progress = { smolVlmState.percent / 100f }, modifier = Modifier.fillMaxWidth())
+                    }
+                    is SmolVlmDownloadState.Ready -> ReadyRow("SmolVLM-256M Vision Ready", "Remove (~182 MB)", onRequestRemoveSmolVlm)
+                    is SmolVlmDownloadState.Error -> {
+                        Text("SmolVLM error: ${smolVlmState.message}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        Button(onClick = onDownloadSmolVlm, modifier = Modifier.fillMaxWidth()) { Text("Retry SmolVLM-256M (~182 MB)") }
+                    }
+                }
+                Text("SmolVLM-256M-Instruct • Apache 2.0 License • HuggingFaceTB", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
                 HorizontalDivider(thickness = 0.5.dp)
                 Text("Offline Neural ONNX (Companion Indic)", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)

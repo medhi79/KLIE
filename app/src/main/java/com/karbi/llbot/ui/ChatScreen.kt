@@ -36,6 +36,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.karbi.llbot.model.ChatMessage
 import com.karbi.llbot.model.SideLanguage
+import com.karbi.llbot.modules.SmolVlmDownloadState
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,6 +44,7 @@ import java.io.File
 fun ChatScreen(viewModel: ChatViewModel) {
     val context = LocalContext.current
     val state by viewModel.uiState.collectAsState()
+    val smolVlmState by viewModel.smolVlmState.collectAsState()
     val onnxState by viewModel.onnxState.collectAsState()
     val paradeeState by viewModel.paradeeState.collectAsState()
     val indicTinyAsState by viewModel.indicTinyAsState.collectAsState()
@@ -62,7 +64,9 @@ fun ChatScreen(viewModel: ChatViewModel) {
     var editKarbi by remember { mutableStateOf("") }
     var editOriginal by remember { mutableStateOf("") }
     var showFixDialog by remember { mutableStateOf(false) }
+
     var pendingPhotoUriStr by rememberSaveable { mutableStateOf<String?>(null) }
+    var scanObjectMode by rememberSaveable { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
     val quickChips = listOf(
@@ -86,7 +90,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
 
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uriStr = pendingPhotoUriStr
-        if (ok && !uriStr.isNullOrBlank()) viewModel.scanImage(Uri.parse(uriStr))
+        if (ok && !uriStr.isNullOrBlank()) viewModel.scanImage(Uri.parse(uriStr), scanObjectMode)
     }
 
     val launchCamera: () -> Unit = {
@@ -104,7 +108,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) viewModel.scanImage(uri)
+        if (uri != null) viewModel.scanImage(uri, scanObjectMode)
     }
 
     val exportJsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -185,8 +189,41 @@ fun ChatScreen(viewModel: ChatViewModel) {
     if (showCameraDialog) {
         AlertDialog(
             onDismissRequest = { showCameraDialog = false },
-            title = { Text("Offline OCR & Object Scan") },
-            text = { Text("Capture a photo or pick an image. KLIE reads text or identifies the object offline via ML Kit and translates it using Karbi grammar.") },
+            title = { Text("Visual Scan Mode") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        FilterChip(
+                            selected = !scanObjectMode,
+                            onClick = { scanObjectMode = false },
+                            label = { Text("Scan Text (OCR)", style = MaterialTheme.typography.labelMedium) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        FilterChip(
+                            selected = scanObjectMode,
+                            onClick = { scanObjectMode = true },
+                            label = { Text("Scan Object", style = MaterialTheme.typography.labelMedium) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    if (!scanObjectMode) {
+                        Text(
+                            "Reads printed English text offline via ML Kit (never mixed with background objects) and translates it to Hills Karbi.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    } else {
+                        val readyNote = when {
+                            smolVlmState is SmolVlmDownloadState.Ready ->
+                                "Uses offline SmolVLM-256M Vision to identify the main object in 1–3 English words, then translates via KLIE's offline Karbi engine."
+                            state.hybridSmartEnglishEnabled && state.geminiApiKey.isNotBlank() ->
+                                "SmolVLM-256M is not downloaded; will use Hybrid Gemini Vision to identify the object in English, then translate via KLIE's offline Karbi engine."
+                            else ->
+                                "Requires SmolVLM-256M (~182 MB) in Menu (≡) → Languages, Models & Voices (or enable Hybrid Smart English)."
+                        }
+                        Text(readyNote, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showCameraDialog = false
@@ -203,11 +240,14 @@ fun ChatScreen(viewModel: ChatViewModel) {
     if (showModelsDialog) {
         ModelSettingsDialog(
             state = state,
+            smolVlmState = smolVlmState,
             onnxState = onnxState,
             paradeeState = paradeeState,
             indicTinyAsState = indicTinyAsState,
             onDismiss = { showModelsDialog = false },
             onSaveSideLang = { l, u, off -> viewModel.setSideLanguage(l, u, off) },
+            onDownloadSmolVlm = { viewModel.downloadSmolVlmModel() },
+            onRequestRemoveSmolVlm = { confirmRemoveTarget = "smolvlm" },
             onDownloadOnnx = { viewModel.downloadOnnxModel() },
             onRequestRemoveOnnx = { confirmRemoveTarget = "onnx" },
             onDownloadParadee = { viewModel.downloadParadeeVoice() },
@@ -223,6 +263,7 @@ fun ChatScreen(viewModel: ChatViewModel) {
 
     confirmRemoveTarget?.let { target ->
         val (title, msg, action) = when (target) {
+            "smolvlm" -> Triple("Remove SmolVLM-256M Vision?", "Delete the ~182 MB offline SmolVLM-256M object scanner?", { viewModel.deleteSmolVlmModel() })
             "onnx" -> Triple("Remove IndicTrans2 ONNX?", "Delete the 219 MB IndicTrans2 offline model?", { viewModel.deleteOnnxModel() })
             "paradee" -> Triple("Remove Paradee-8M Voice?", "Delete the 8.5 MB Karbi voice pack?", { viewModel.deleteParadeeVoice() })
             else -> Triple("Remove Assamese Voice?", "Delete the 91 MB Assamese TTS voice pack?", { viewModel.deleteIndicTinyAsVoice() })
