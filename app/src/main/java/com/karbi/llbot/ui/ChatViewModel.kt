@@ -206,13 +206,14 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun sendMessage(input: String) {
-        val cleaned = text.trim()
-        if (cleaned.isEmpty()) return
+        val trimmed = input.trim()
+        if (trimmed.isEmpty()) return
+
         val activePair = effectiveIndicPair()
         if (activePair != null) {
             val pairedPrompt = "[IndicTrans2 ${activePair.srcLang} -> ${activePair.tgtLang}] $trimmed"
             val reply = translateOffline(pairedPrompt, InputLanguage.ENGLISH)
-            val karbiCompanion = if (activePair == IndicPairMode.AS_TO_EN_KARBI) {
+            val karbiPart = if (activePair == IndicPairMode.AS_TO_EN_KARBI) {
                 val kReply = translateOffline(trimmed, InputLanguage.ENGLISH)
                 "\nKarbi (mjw_Latn): ${kReply.karbiText}"
             } else {
@@ -222,18 +223,18 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 ChatMessage(
                     id = "msg_${System.currentTimeMillis()}_bot",
                     isUser = false,
-                    primaryText = "${reply.karbiText}$karbiCompanion".trim()
+                    primaryText = "${reply.karbiText}$karbiPart".trim()
                 )
             )
             return
         }
+
         val lang = detector.detect(trimmed)
         val userMsg = ChatMessage(UUID.randomUUID().toString(), true, trimmed, detectedTag = lang.name)
         _uiState.update { val u = it.messages + userMsg; saveHistory(u); it.copy(messages = u) }
 
         viewModelScope.launch {
             val (reply, disclaimer) = resolveKarbiTranslation(trimmed, lang)
-
             if (reply.isFallback || reply.trace.missingTier1Words.isNotEmpty()) {
                 gapLogger.logGap(trimmed, reply.trace.missingTier1Words, reply.trace.rulesApplied.joinToString(", "))
             }
@@ -243,22 +244,26 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 LanguageMode.ENGLISH_PROMPT -> reply.englishGloss to reply.karbiText
                 else -> reply.karbiText to reply.englishGloss
             }
-            val activeSide = _uiState.value.sideLanguage
-            val sideOut = if (activeSide != SideLanguage.OFF && lang != InputLanguage.KARBI) {
-                indicSidecar.translate(trimmed, activeSide, _uiState.value.indicTransUrl, _uiState.value.sideOfflineOnly)
-            } else null
 
             val botMsg = ChatMessage(
                 id = UUID.randomUUID().toString(),
                 isUser = false,
                 primaryText = primary,
                 secondaryText = secondary,
+                detectedTag = "${lang.name} -> Karbi",
                 trace = reply.trace,
-                sideLangLabel = if (sideOut != null) activeSide.label else null,
-                sideTranslation = sideOut,
+                sideLangLabel = reply.sideLangLabel,
+                sideTranslation = reply.sideTranslation,
+                disclaimer = disclaimer
             )
-            _uiState.update { val u = it.messages + botMsg; saveHistory(u); it.copy(messages = u) }
-            if (_uiState.value.voiceEnabled) speakMessage(botMsg)
+            _uiState.update {
+                val u = it.messages + botMsg
+                saveHistory(u)
+                it.copy(messages = u)
+            }
+            if (_uiState.value.voiceEnabled) {
+                speakMessage(botMsg)
+            }
         }
     }
 
