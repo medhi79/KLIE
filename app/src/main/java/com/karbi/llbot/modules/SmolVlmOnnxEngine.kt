@@ -56,7 +56,7 @@ class SmolVlmOnnxEngine(
             visionSession = ortEnv.createSession(File(dir, "vision_encoder_q4.onnx").absolutePath, opts)
             embedSession = ortEnv.createSession(File(dir, "embed_tokens_int8.onnx").absolutePath, opts)
             decoderSession = ortEnv.createSession(File(dir, "decoder_model_merged_q4.onnx").absolutePath, opts)
-            tokenizer = SmolVlmTokenizer(File(dir, "tokenizer.json").absolutePath)
+            tokenizer = SmolVlmTokenizer(File(dir, "tokenizer.json"))
             loadedDirPath = dir.absolutePath
             true
         }.getOrElse {
