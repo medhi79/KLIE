@@ -549,12 +549,15 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         return runCatching {
             val arr = JSONArray(raw)
             if (arr.length() == 0) return listOf(welcomeMessage())
-            buildList {
+            buildList<ChatMessage> {
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
-                    val trace = o.optJSONObject("trace")?.let { t ->
-                        fun toList(k: String): List<String> =
-                            t.optJSONArray(k)?.let { a -> List(a.length()) { idx -> a.getString(idx) } } ?: emptyList()
+                    val t = o.optJSONObject("trace")
+                    val traceObj: ModuleTrace? = if (t != null) {
+                        fun toList(k: String): List<String> {
+                            val a = t.optJSONArray(k) ?: return emptyList()
+                            return List(a.length()) { idx -> a.optString(idx, "") }.filter { it.isNotEmpty() }
+                        }
                         ModuleTrace(
                             winningModule = t.optString("winningModule", ""),
                             confidence = t.optDouble("confidence", 0.0).toFloat(),
@@ -562,15 +565,19 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                             rootsUsed = toList("rootsUsed"),
                             missingTier1Words = toList("missingTier1Words")
                         )
-                    }
+                    } else null
+                    val secRaw = if (o.isNull("secondaryText")) null else o.optString("secondaryText", "")
+                    val tagRaw = if (o.isNull("detectedTag")) null else o.optString("detectedTag", "")
+                    val discRaw = if (o.isNull("disclaimer")) null else o.optString("disclaimer", "")
                     add(
                         ChatMessage(
                             id = o.optString("id", UUID.randomUUID().toString()),
                             isUser = o.optBoolean("isUser", false),
                             primaryText = o.optString("primaryText", ""),
-                            secondaryText = if (o.isNull("secondaryText")) null else o.optString("secondaryText"),
-                            detectedTag = if (o.isNull("detectedTag")) null else o.optString("detectedTag"),
-                            trace = trace,
+                            secondaryText = if (secRaw.isNullOrEmpty()) null else secRaw,
+                            detectedTag = if (tagRaw.isNullOrEmpty()) null else tagRaw,
+                            trace = traceObj,
+                            disclaimer = if (discRaw.isNullOrEmpty()) null else discRaw
                         )
                     )
                 }
@@ -582,14 +589,17 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         val arr = JSONArray()
         for (m in messages.takeLast(120)) {
             arr.put(JSONObject().apply {
-                put("id", m.id); put("isUser", m.isUser); put("primaryText", m.primaryText)
-                put("secondaryText", m.secondaryText); put("detectedTag", m.detectedTag)
-                put("sideLangLabel", m.sideLangLabel); put("sideTranslation", m.sideTranslation)
-                put("disclaimer", m.disclaimer)
+                put("id", m.id); put("isUser", m.isUser)
+                put("primaryText", m.primaryText)
+                put("secondaryText", m.secondaryText ?: JSONObject.NULL)
+                put("detectedTag", m.detectedTag ?: JSONObject.NULL)
+                put("disclaimer", m.disclaimer ?: JSONObject.NULL)
                 m.trace?.let { t ->
                     put("trace", JSONObject().apply {
-                        put("winningModule", t.winningModule); put("confidence", t.confidence.toDouble())
-                        put("rulesApplied", JSONArray(t.rulesApplied)); put("rootsUsed", JSONArray(t.rootsUsed))
+                        put("winningModule", t.winningModule)
+                        put("confidence", t.confidence.toDouble())
+                        put("rulesApplied", JSONArray(t.rulesApplied))
+                        put("rootsUsed", JSONArray(t.rootsUsed))
                         put("missingTier1Words", JSONArray(t.missingTier1Words))
                     })
                 }
